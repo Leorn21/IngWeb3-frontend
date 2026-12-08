@@ -1,0 +1,40 @@
+.header {
+  background: var(--gl-navy);
+  color: #fff;
+  gap: 16px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nombre {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.acento {
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitulo {
+  font: var(--mat-sys-body-medium);
+  color: #94a3b8;
+}
+
+.espacio {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .subtitulo {
+    display: none;
+  }
+}
