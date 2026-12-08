@@ -1,15 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AuthService } from '../../core/auth/auth.service';
 
 /**
- * Barra superior de la app. En los tickets siguientes se suman el usuario y el logout (02),
- * el indicador de conexión en vivo (06) y el contador de alarmas pendientes (09).
+ * Barra superior: marca, usuario logueado con su rol y logout. Más adelante se suman el indicador de
+ * conexión en vivo (06) y el contador de alarmas pendientes (09).
  */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, MatToolbarModule],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatToolbarModule, MatTooltipModule],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
-export class Header {}
+export class Header {
+  protected readonly auth = inject(AuthService);
+}

@@ -41,3 +41,10 @@ body {
   margin: 0;
   height: 100%;
 }
+
+// Avisos globales (Notificador)
+.snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}

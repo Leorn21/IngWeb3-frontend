@@ -5,4 +5,24 @@
   </a>
   <span class="subtitulo">Monitoreo de carga</span>
   <span class="espacio"></span>
+
+  @if (auth.logueado()) {
+    <div class="usuario">
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <div class="datos">
+        <span class="username">{{ auth.username() }}</span>
+        <span class="rol">{{ auth.rol() }}</span>
+      </div>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="salir"
+      (click)="auth.logout()"
+      aria-label="Cerrar sesión"
+      matTooltip="Cerrar sesión"
+    >
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
 </mat-toolbar>
