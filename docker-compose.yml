@@ -1,0 +1,72 @@
+# Entorno de desarrollo de GasLogix: nginx + backend + MySQL + Adminer.
+# El front corre fuera de Docker con `npm start` (ng serve en el puerto 4200) y nginx lo publica en
+# http://localhost junto con la API. La imagen del backend la genera ./build-back-dev.sh.
+name: gaslogix-dev
+
+services:
+  nginx-gaslogix:
+    image: nginx:1.27-alpine
+    container_name: nginx-gaslogix
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "${NGINX_HOST_PORT:-80}:80"
+    volumes:
+      - ./infra-dev/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra-dev/nginx/includes:/etc/nginx/includes:ro
+    extra_hosts:
+      # Para llegar al ng serve que corre en la máquina (fuera de Docker)
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - backend-gaslogix
+      - adminer-gaslogix
+
+  backend-gaslogix:
+    image: gaslogix-backend:dev
+    container_name: backend-gaslogix
+    environment:
+      DB_HOST: mysql-gaslogix
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env (copiarlo de .env.example)}
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      # Expuesto también directo para Postman y Swagger (http://localhost:8080)
+      - "${BACKEND_HOST_PORT:-8080}:8080"
+    depends_on:
+      mysql-gaslogix:
+        condition: service_healthy
+
+  mysql-gaslogix:
+    image: mysql:8.4
+    container_name: mysql-gaslogix
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: gaslogix
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASS}
+      TZ: America/Argentina/Buenos_Aires
+    ports:
+      - "${DB_HOST_PORT:-3306}:3306"
+    volumes:
+      - mysql-gaslogix-data:/var/lib/mysql
+      # schema.sql y data.sql del backend, copiados por build-back-dev.sh.
+      # Solo se ejecutan la primera vez, con el volumen vacío.
+      - ./infra-dev/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  adminer-gaslogix:
+    image: adminer:latest
+    container_name: adminer-gaslogix
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql-gaslogix
+    depends_on:
+      - mysql-gaslogix
+
+volumes:
+  mysql-gaslogix-data:
