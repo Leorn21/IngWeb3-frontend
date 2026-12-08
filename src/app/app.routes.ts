@@ -1,11 +1,24 @@
 import { Routes } from '@angular/router';
+import { authGuard, invitadoGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'ordenes' },
   {
-    path: 'ordenes',
-    title: 'Órdenes · GasLogix',
-    loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+    path: 'login',
+    title: 'Ingresar · GasLogix',
+    canActivate: [invitadoGuard],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
-  { path: '**', redirectTo: 'ordenes' },
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'ordenes' },
+      {
+        path: 'ordenes',
+        title: 'Órdenes · GasLogix',
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];

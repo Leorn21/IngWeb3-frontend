@@ -38,3 +38,28 @@
     display: none;
   }
 }
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.username {
+  font: var(--mat-sys-label-large);
+}
+
+.rol {
+  font: var(--mat-sys-label-small);
+  color: #94a3b8;
+}
+
+.salir {
+  color: #fff;
+}

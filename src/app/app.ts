@@ -1,15 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth/auth.service';
 import { Header } from './layout/header/header';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, Header],
   template: `
-    <app-header />
-    <main class="contenido">
+    @if (auth.logueado()) {
+      <app-header />
+      <main class="contenido">
+        <router-outlet />
+      </main>
+    } @else {
       <router-outlet />
-    </main>
+    }
   `,
   styles: `
     :host {
@@ -27,4 +32,6 @@ import { Header } from './layout/header/header';
     }
   `,
 })
-export class App {}
+export class App {
+  protected readonly auth = inject(AuthService);
+}

@@ -1,0 +1,64 @@
+<div class="fondo">
+  <section class="panel" aria-labelledby="titulo-login">
+    <img class="logo" src="gaslogix-logo.svg" alt="GasLogix" width="248" height="72" />
+    <h1 id="titulo-login">Ingresar</h1>
+    <p class="bajada">Monitoreo de carga de camiones cisterna</p>
+
+    @if (motivo() === 'expirada' && !error()) {
+      <p class="aviso" role="status">
+        <mat-icon>schedule</mat-icon>
+        Tu sesión venció. Volvé a ingresar.
+      </p>
+    }
+
+    @if (error(); as mensaje) {
+      <p class="aviso aviso-error" role="alert">
+        <mat-icon>error</mat-icon>
+        {{ mensaje }}
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <input matInput formControlName="username" autocomplete="username" autofocus />
+        <mat-icon matPrefix>person</mat-icon>
+        @if (form.controls.username.hasError('required')) {
+          <mat-error>Ingresá el usuario</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          autocomplete="current-password"
+          [type]="verPassword() ? 'text' : 'password'"
+        />
+        <mat-icon matPrefix>lock</mat-icon>
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="verPassword.set(!verPassword())"
+          [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="verPassword()"
+        >
+          <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Ingresá la contraseña</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" class="ingresar" [disabled]="enviando()">
+        @if (enviando()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Ingresar
+        }
+      </button>
+    </form>
+  </section>
+</div>
