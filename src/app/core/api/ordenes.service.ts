@@ -15,6 +15,15 @@ export class OrdenesService {
     if (filtro.estado) {
       params = params.set('estado', filtro.estado);
     }
+    if (filtro.numeroOrden) {
+      params = params.set('numeroOrden', filtro.numeroOrden);
+    }
+    if (filtro.desde) {
+      params = params.set('desde', filtro.desde);
+    }
+    if (filtro.hasta) {
+      params = params.set('hasta', filtro.hasta);
+    }
     if (filtro.sort) {
       params = params.set('sort', filtro.sort);
     }

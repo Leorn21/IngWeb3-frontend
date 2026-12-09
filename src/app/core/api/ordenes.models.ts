@@ -29,9 +29,16 @@ export interface Pagina<T> {
   };
 }
 
-/** Parámetros del listado. `sort` va como `campo,asc` o `campo,desc`; null = orden por defecto del back. */
+/**
+ * Parámetros del listado. null = sin ese filtro. `numeroOrden`: parte del número (solo dígitos).
+ * `desde` y `hasta`: días de la carga prevista (yyyy-MM-dd), los dos incluidos.
+ * `sort` va como `campo,asc` o `campo,desc`; null = orden por defecto del back.
+ */
 export interface FiltroOrdenes {
   estado: number | null;
+  numeroOrden: string | null;
+  desde: string | null;
+  hasta: string | null;
   page: number;
   size: number;
   sort: string | null;

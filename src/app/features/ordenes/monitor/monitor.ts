@@ -1,10 +1,14 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerIntl, MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -19,13 +23,18 @@ import {
   ESTADOS_ORDEN,
   EstadoOrdenPipe,
 } from '../../../shared/ordenes/estado-orden';
+import { CalendarioEnCastellano } from '../../../shared/calendario-es';
+import { aDiaIso, deDiaIso } from '../../../shared/fechas';
 import { PaginadorEnCastellano } from '../../../shared/paginador-es';
 import { relojPorSegundo } from '../../../shared/reloj';
 
 const TAMANIO_POR_DEFECTO = 20;
+/** Espera después de la última tecla antes de buscar por número, para no pedir una página por dígito. */
+const ESPERA_BUSQUEDA_MS = 400;
 
 /**
- * Monitor de órdenes. Filtro, orden y página viven en la URL (?estado=2&page=1&size=20&sort=estado,asc):
+ * Monitor de órdenes. Filtros, orden y página viven en la URL
+ * (?estado=2&numeroOrden=4189&desde=2026-12-10&hasta=2026-12-12&page=1&size=20&sort=estado,asc):
  * sobreviven a un F5 y a volver desde el detalle. Cada cambio navega y la URL vuelve a pedir la página.
  */
 @Component({
@@ -33,12 +42,15 @@ const TAMANIO_POR_DEFECTO = 20;
   imports: [
     DatePipe,
     DecimalPipe,
+    ReactiveFormsModule,
     EstadoOrdenPipe,
     EtaPipe,
     TranscurridoPipe,
     MatButtonModule,
+    MatDatepickerModule,
     MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatPaginatorModule,
     MatProgressBarModule,
     MatSelectModule,
@@ -46,7 +58,13 @@ const TAMANIO_POR_DEFECTO = 20;
     MatTableModule,
     MatTooltipModule,
   ],
-  providers: [{ provide: MatPaginatorIntl, useClass: PaginadorEnCastellano }],
+  providers: [
+    { provide: MatPaginatorIntl, useClass: PaginadorEnCastellano },
+    // Calendario del rango de fechas: lunes primero, fechas dd/mm/aaaa y textos en castellano
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
+    { provide: MatDatepickerIntl, useClass: CalendarioEnCastellano },
+  ],
   templateUrl: './monitor.html',
   styleUrl: './monitor.scss',
 })
@@ -56,9 +74,19 @@ export class Monitor {
 
   // Query params (withComponentInputBinding)
   readonly estado = input<string>();
+  readonly numeroOrden = input<string>();
+  readonly desde = input<string>();
+  readonly hasta = input<string>();
   readonly page = input<string>();
   readonly size = input<string>();
   readonly sort = input<string>();
+
+  /** Rango de la carga prevista en el calendario; se aplica al cerrarlo (ver aplicarRango). */
+  protected readonly rango = new FormGroup({
+    desde: new FormControl<Date | null>(null),
+    hasta: new FormControl<Date | null>(null),
+  });
+  private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
   protected readonly estados = ESTADOS_ORDEN;
   protected readonly columnas = [
@@ -78,6 +106,9 @@ export class Monitor {
 
   protected readonly filtro = computed<FiltroOrdenes>(() => ({
     estado: Number(this.estado()) || null,
+    numeroOrden: this.numeroOrden() || null,
+    desde: this.desde() || null,
+    hasta: this.hasta() || null,
     page: Number(this.page()) || 0,
     size: Number(this.size()) || TAMANIO_POR_DEFECTO,
     sort: this.sort() || null,
@@ -109,8 +140,50 @@ export class Monitor {
     () => (this.filtro().sort?.split(',')[1] ?? '') as SortDirection,
   );
 
+  protected readonly hayFiltros = computed(() => {
+    const f = this.filtro();
+    return f.estado !== null || f.numeroOrden !== null || f.desde !== null || f.hasta !== null;
+  });
+
+  constructor() {
+    // El calendario muestra el rango de la URL (al entrar, con F5 o al limpiar los filtros)
+    effect(() => {
+      const f = this.filtro();
+      this.rango.setValue({ desde: deDiaIso(f.desde), hasta: deDiaIso(f.hasta) });
+    });
+  }
+
   cambiarEstado(estado: number | null): void {
     this.navegar({ estado, page: null });
+  }
+
+  /** Búsqueda por parte del número: solo dígitos, y se aplica cuando se deja de escribir. */
+  buscarNumero(campo: HTMLInputElement): void {
+    campo.value = campo.value.replace(/\D/g, '');
+    clearTimeout(this.temporizadorBusqueda);
+    this.temporizadorBusqueda = setTimeout(
+      () => this.navegar({ numeroOrden: campo.value || null, page: null }),
+      ESPERA_BUSQUEDA_MS,
+    );
+  }
+
+  /**
+   * Se aplica al elegir el "hasta" y al cerrar el calendario (por si se eligió solo el "desde"). Elegir
+   * el "desde" solo no pide nada: el rango está a medio elegir. Una segunda llamada con el mismo rango
+   * no hace nada, porque la URL no cambia.
+   */
+  aplicarRango(): void {
+    const { desde, hasta } = this.rango.value;
+    this.navegar({
+      desde: desde ? aDiaIso(desde) : null,
+      hasta: hasta ? aDiaIso(hasta) : null,
+      page: null,
+    });
+  }
+
+  limpiarFiltros(): void {
+    clearTimeout(this.temporizadorBusqueda);
+    this.navegar({ estado: null, numeroOrden: null, desde: null, hasta: null, page: null });
   }
 
   cambiarOrden(sort: Sort): void {

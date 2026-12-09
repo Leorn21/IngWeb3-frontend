@@ -1,17 +1,6 @@
 <div class="encabezado">
   <h1>Órdenes</h1>
   <span class="espacio"></span>
-
-  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
-    <mat-label>Estado</mat-label>
-    <mat-select [value]="filtro().estado" (selectionChange)="cambiarEstado($event.value)">
-      <mat-option [value]="null">Todos</mat-option>
-      @for (e of estados; track e.valor) {
-        <mat-option [value]="e.valor">{{ e.texto }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-
   <button
     mat-stroked-button
     type="button"
@@ -22,6 +11,77 @@
     <mat-icon>refresh</mat-icon>
     Actualizar
   </button>
+</div>
+
+<!-- Los tres filtros con la etiqueta siempre arriba (floatLabel="always") y un texto de ayuda adentro -->
+<div class="filtros">
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    floatLabel="always"
+    class="filtro-numero"
+  >
+    <mat-label>N.º de orden</mat-label>
+    <mat-icon matIconPrefix>search</mat-icon>
+    <input
+      #campoNumero
+      matInput
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Buscar"
+      [value]="filtro().numeroOrden ?? ''"
+      (input)="buscarNumero(campoNumero)"
+    />
+  </mat-form-field>
+
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    floatLabel="always"
+    class="filtro-estado"
+  >
+    <mat-label>Estado</mat-label>
+    <mat-select
+      placeholder="Todos"
+      [value]="filtro().estado"
+      (selectionChange)="cambiarEstado($event.value)"
+    >
+      <mat-option [value]="null">Todos</mat-option>
+      @for (e of estados; track e.valor) {
+        <mat-option [value]="e.valor">{{ e.texto }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <!-- Las fechas se eligen en el calendario (readonly: escritas a mano, dd/mm podría leerse como mm/dd).
+       El ícono abre el calendario sin dar foco al campo: con floatLabel="always" "Desde – Hasta" se ve siempre -->
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    floatLabel="always"
+    class="filtro-fechas"
+  >
+    <mat-label>Carga prevista</mat-label>
+    <mat-date-range-input [formGroup]="rango" [rangePicker]="calendario">
+      <input matStartDate formControlName="desde" placeholder="Desde" readonly />
+      <input
+        matEndDate
+        formControlName="hasta"
+        placeholder="Hasta"
+        readonly
+        (dateChange)="aplicarRango()"
+      />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+    <mat-date-range-picker #calendario (closed)="aplicarRango()" />
+  </mat-form-field>
+
+  @if (hayFiltros()) {
+    <button mat-button type="button" (click)="limpiarFiltros()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Limpiar filtros
+    </button>
+  }
 </div>
 
 <div class="tabla">

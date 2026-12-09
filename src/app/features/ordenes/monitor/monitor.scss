@@ -15,8 +15,24 @@
   flex: 1;
 }
 
-.filtro {
-  width: 260px;
+.filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filtro-numero {
+  width: 200px;
+}
+
+.filtro-estado {
+  width: 240px;
+}
+
+.filtro-fechas {
+  width: 280px;
 }
 
 .tabla {
