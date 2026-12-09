@@ -16,7 +16,7 @@ export const routes: Routes = [
       {
         path: 'ordenes',
         title: 'Órdenes · GasLogix',
-        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+        loadComponent: () => import('./features/ordenes/monitor/monitor').then((m) => m.Monitor),
       },
     ],
   },
