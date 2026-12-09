@@ -89,8 +89,13 @@ export class Monitor {
     stream: ({ params }) => this.ordenesService.listar(params),
   });
 
-  protected readonly filas = computed(() => this.ordenes.value()?.content ?? []);
-  protected readonly total = computed(() => this.ordenes.value()?.page.totalElements ?? 0);
+  // Con el pedido en error, value() lanza una excepción: se lee solo si hasValue()
+  protected readonly filas = computed(() =>
+    this.ordenes.hasValue() ? this.ordenes.value().content : [],
+  );
+  protected readonly total = computed(() =>
+    this.ordenes.hasValue() ? this.ordenes.value().page.totalElements : 0,
+  );
 
   // El reloj solo corre si en la página hay alguna orden cargando (estado 2)
   private readonly hayCargando = computed(() =>

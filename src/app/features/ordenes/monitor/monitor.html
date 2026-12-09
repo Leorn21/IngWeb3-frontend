@@ -133,7 +133,13 @@
       ></tr>
       <tr class="mat-mdc-row" *matNoDataRow>
         <td class="mat-mdc-cell sin-datos" [attr.colspan]="columnas.length">
-          {{ ordenes.isLoading() ? 'Cargando…' : 'No hay órdenes para mostrar' }}
+          @if (ordenes.isLoading()) {
+            Cargando…
+          } @else if (ordenes.error()) {
+            No se pudieron cargar las órdenes. Probá con Actualizar.
+          } @else {
+            No hay órdenes para mostrar
+          }
         </td>
       </tr>
     </table>
