@@ -1,0 +1,150 @@
+<div class="encabezado">
+  <h1>Órdenes</h1>
+  <span class="espacio"></span>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+    <mat-label>Estado</mat-label>
+    <mat-select [value]="filtro().estado" (selectionChange)="cambiarEstado($event.value)">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (e of estados; track e.valor) {
+        <mat-option [value]="e.valor">{{ e.texto }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="ordenes.reload()"
+    [disabled]="ordenes.isLoading()"
+    matTooltip="Volver a pedir los datos de la carga"
+  >
+    <mat-icon>refresh</mat-icon>
+    Actualizar
+  </button>
+</div>
+
+<div class="tabla">
+  @if (ordenes.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="scroll">
+    <table
+      mat-table
+      [dataSource]="filas()"
+      matSort
+      [matSortActive]="sortActivo()"
+      [matSortDirection]="sortDireccion()"
+      (matSortChange)="cambiarOrden($event)"
+    >
+      <ng-container matColumnDef="numeroOrden">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>N.º orden</th>
+        <td mat-cell *matCellDef="let o">{{ o.numeroOrden }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
+        <td mat-cell *matCellDef="let o">
+          <span class="estado-orden estado-{{ o.estado }}">{{ o.estado | estadoOrden }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="patente">
+        <th mat-header-cell *matHeaderCellDef>Camión</th>
+        <td mat-cell *matCellDef="let o">{{ o.patente ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="preset">
+        <th mat-header-cell *matHeaderCellDef class="numero">Preset (kg)</th>
+        <td mat-cell *matCellDef="let o" class="numero">{{ o.preset | number: '1.0-0' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="carga">
+        <th mat-header-cell *matHeaderCellDef class="numero">Carga actual (kg)</th>
+        <td mat-cell *matCellDef="let o" class="numero">
+          {{ o.ultimaMasaAcumulada === null ? '—' : (o.ultimaMasaAcumulada | number: '1.0-0') }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="temperatura">
+        <th mat-header-cell *matHeaderCellDef class="numero">Temp. (°C)</th>
+        <td mat-cell *matCellDef="let o" class="numero">
+          {{ o.ultimaTemperatura === null ? '—' : (o.ultimaTemperatura | number: '1.1-1') }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="densidad">
+        <th mat-header-cell *matHeaderCellDef class="numero">Densidad</th>
+        <td mat-cell *matCellDef="let o" class="numero">
+          {{ o.ultimaDensidad === null ? '—' : (o.ultimaDensidad | number: '1.4-4') }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="caudal">
+        <th mat-header-cell *matHeaderCellDef class="numero">Caudal (kg/h)</th>
+        <td mat-cell *matCellDef="let o" class="numero">
+          {{ o.ultimoCaudal === null ? '—' : (o.ultimoCaudal | number: '1.0-0') }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="eta">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          class="numero"
+          matTooltip="Tiempo estimado de llenado"
+        >
+          ETA
+        </th>
+        <td mat-cell *matCellDef="let o" class="numero">{{ o | eta }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="transcurrido">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          class="numero"
+          matTooltip="Desde el inicio de la carga"
+        >
+          Transcurrido
+        </th>
+        <td mat-cell *matCellDef="let o" class="numero">{{ o | transcurrido: ahora() }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fechaCargaPrevista">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Carga prevista</th>
+        <td mat-cell *matCellDef="let o">{{ o.fechaCargaPrevista | date: 'dd/MM HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fechaRecepcion">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Recepción</th>
+        <td mat-cell *matCellDef="let o">{{ o.fechaRecepcion | date: 'dd/MM HH:mm' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let o; columns: columnas"
+        class="fila"
+        tabindex="0"
+        (click)="abrir(o.numeroOrden)"
+        (keydown.enter)="abrir(o.numeroOrden)"
+      ></tr>
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="mat-mdc-cell sin-datos" [attr.colspan]="columnas.length">
+          {{ ordenes.isLoading() ? 'Cargando…' : 'No hay órdenes para mostrar' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="filtro().page"
+    [pageSize]="filtro().size"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    (page)="cambiarPagina($event)"
+    aria-label="Páginas de órdenes"
+  />
+</div>

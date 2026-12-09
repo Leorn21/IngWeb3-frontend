@@ -86,10 +86,12 @@ Si algún puerto está ocupado, cambialo en `.env` (`NGINX_HOST_PORT`, `BACKEND_
     ├── environments/         URLs de la API y del WebSocket (relativas)
     └── app/
         ├── core/
+        │   ├── api/          servicios HTTP y modelos de la API (órdenes)
         │   ├── auth/         AuthService (login, sesión, roles), guards
         │   └── http/         interceptores (token y 401, avisos de error), mensajes de error
         ├── layout/           header (usuario, rol, logout)
-        └── features/         pantallas (una carpeta por pantalla): login, inicio
+        ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj
+        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor)
 ```
 
 ## Integrantes
