@@ -18,6 +18,11 @@ export const routes: Routes = [
         title: 'Órdenes · GasLogix',
         loadComponent: () => import('./features/ordenes/monitor/monitor').then((m) => m.Monitor),
       },
+      {
+        path: 'ordenes/:numeroOrden',
+        title: 'Detalle de orden · GasLogix',
+        loadComponent: () => import('./features/ordenes/detalle/detalle').then((m) => m.Detalle),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

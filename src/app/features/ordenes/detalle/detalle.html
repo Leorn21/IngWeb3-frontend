@@ -1,0 +1,233 @@
+<div class="encabezado">
+  <button mat-icon-button type="button" (click)="volver()" aria-label="Volver al monitor">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h1>Orden {{ numeroOrden() }}</h1>
+  @if (orden(); as o) {
+    <span class="estado-orden estado-{{ o.estado }}">{{ o.estado | estadoOrden }}</span>
+  }
+  <span class="espacio"></span>
+  <button mat-stroked-button type="button" (click)="actualizar()" [disabled]="detalle.isLoading()">
+    <mat-icon>refresh</mat-icon>
+    Actualizar
+  </button>
+</div>
+
+@if (detalle.isLoading() && !orden()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (noExiste()) {
+  <mat-card appearance="outlined" class="aviso">
+    <mat-card-content>
+      <mat-icon>search_off</mat-icon>
+      <p>La orden {{ numeroOrden() }} no existe.</p>
+      <button mat-button type="button" (click)="volver()">Volver al monitor</button>
+    </mat-card-content>
+  </mat-card>
+} @else if (mensajeError() && !orden()) {
+  <mat-card appearance="outlined" class="aviso">
+    <mat-card-content>
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ mensajeError() }}</p>
+      <button mat-button type="button" (click)="actualizar()">Reintentar</button>
+    </mat-card-content>
+  </mat-card>
+}
+
+@if (orden(); as o) {
+  <!-- Carga: avance, ETA, tiempo transcurrido (estado 2) y últimos valores -->
+  <mat-card appearance="outlined" class="carga">
+    <mat-card-header>
+      <mat-card-title>Carga</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="avance">
+        <span class="masa">
+          {{ o.ultimaMasaAcumulada === null ? '—' : (o.ultimaMasaAcumulada | number: '1.0-0') }}
+          / {{ o.preset | number: '1.0-0' }} kg
+        </span>
+        <mat-progress-bar mode="determinate" [value]="porcentaje()" />
+        <span class="porcentaje">{{ porcentaje() | number: '1.0-0' }} %</span>
+      </div>
+      <dl class="valores">
+        <div>
+          <dt>ETA</dt>
+          <dd>{{ o | eta }}</dd>
+        </div>
+        <div>
+          <dt>Transcurrido</dt>
+          <dd>{{ o | transcurrido: ahora() }}</dd>
+        </div>
+        <div>
+          <dt>Temperatura</dt>
+          <dd>
+            {{
+              o.ultimaTemperatura === null ? '—' : (o.ultimaTemperatura | number: '1.1-1') + ' °C'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>Densidad</dt>
+          <dd>{{ o.ultimaDensidad === null ? '—' : (o.ultimaDensidad | number: '1.4-4') }}</dd>
+        </div>
+        <div>
+          <dt>Caudal</dt>
+          <dd>
+            {{ o.ultimoCaudal === null ? '—' : (o.ultimoCaudal | number: '1.0-0') + ' kg/h' }}
+          </dd>
+        </div>
+        <div>
+          <dt>Último dato</dt>
+          <dd>{{ o.fechaUltimoDato ? (o.fechaUltimoDato | date: 'dd/MM HH:mm:ss') : '—' }}</dd>
+        </div>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="columnas">
+    <!-- Línea de tiempo: cada evento con su fecha y quién lo hizo -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Línea de tiempo</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <ol class="linea-tiempo">
+          @for (e of eventos(); track e.titulo) {
+            <li [class.pendiente]="!e.fecha">
+              <span class="punto" aria-hidden="true"></span>
+              <div>
+                <span class="titulo">{{ e.titulo }}</span>
+                <span class="cuando">
+                  @if (e.fecha) {
+                    {{ e.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}
+                    @if (e.quien) {
+                      · {{ e.quien }}
+                    }
+                  } @else {
+                    Pendiente
+                  }
+                </span>
+              </div>
+            </li>
+          }
+        </ol>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Datos de la orden y de sus entidades -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Datos</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="datos">
+          <dt>Camión</dt>
+          <dd>
+            {{ o.camion.patente ?? 'Sin patente' }}
+            @if (o.camion.descripcion) {
+              ({{ o.camion.descripcion }})
+            }
+            @for (c of o.camion.cisternas; track $index) {
+              <span class="secundario"
+                >{{ c.nombre }}: {{ c.capacidadLitros | number: '1.0-0' }} L</span
+              >
+            }
+          </dd>
+          <dt>Chofer</dt>
+          <dd>
+            {{ o.chofer.nombre }} {{ o.chofer.apellido }}
+            @if (o.chofer.documento) {
+              <span class="secundario">Documento {{ o.chofer.documento }}</span>
+            }
+          </dd>
+          <dt>Cliente</dt>
+          <dd>
+            {{ o.cliente.razonSocial }}
+            @if (o.cliente.contacto) {
+              <span class="secundario">{{ o.cliente.contacto }}</span>
+            }
+          </dd>
+          <dt>Producto</dt>
+          <dd>
+            {{ o.producto.nombre }}
+            @if (o.producto.descripcion) {
+              <span class="secundario">{{ o.producto.descripcion }}</span>
+            }
+          </dd>
+          <dt>Carga prevista</dt>
+          <dd>{{ o.fechaCargaPrevista | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          <dt>Preset</dt>
+          <dd>{{ o.preset | number: '1.0-0' }} kg</dd>
+          <dt>Tara</dt>
+          <dd>{{ o.tara === null ? '—' : (o.tara | number: '1.0-0') + ' kg' }}</dd>
+          <dt>Pesaje final</dt>
+          <dd>{{ o.pesajeFinal === null ? '—' : (o.pesajeFinal | number: '1.0-0') + ' kg' }}</dd>
+          @if (o.codigoExterno) {
+            <dt>Código SAP</dt>
+            <dd>{{ o.codigoExterno }}</dd>
+          }
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Gráficos de las lecturas guardadas (una cada carga.detalle.frecuencia-segundos) -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Lecturas de la carga</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (listaLecturas().length === 0) {
+        <p class="vacio">
+          {{ lecturas.isLoading() ? 'Cargando…' : 'Todavía no hay lecturas guardadas.' }}
+        </p>
+      } @else {
+        <mat-tab-group mat-stretch-tabs="false">
+          @for (g of graficos; track g.campo; let i = $index) {
+            <mat-tab [label]="g.titulo">
+              <ng-template matTabContent>
+                <div class="grafico">
+                  <canvas
+                    baseChart
+                    type="line"
+                    role="img"
+                    [attr.aria-label]="'Gráfico de ' + g.titulo + ' durante la carga'"
+                    [data]="datosGraficos()[i]"
+                    [options]="opcionesGrafico"
+                  ></canvas>
+                </div>
+              </ng-template>
+            </mat-tab>
+          }
+        </mat-tab-group>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <div class="columnas">
+    <!-- Final 05: conciliación de la orden (solo estado 4) -->
+    <mat-card appearance="outlined" class="reservado">
+      <mat-card-header>
+        <mat-card-title>Conciliación</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="vacio">
+          {{
+            finalizada()
+              ? 'La conciliación de la orden se va a mostrar acá.'
+              : 'Disponible cuando la orden esté finalizada.'
+          }}
+        </p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Final 09: alarmas de temperatura de la orden -->
+    <mat-card appearance="outlined" class="reservado">
+      <mat-card-header>
+        <mat-card-title>Alarmas de temperatura</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="vacio">Las alarmas de temperatura de la orden se van a mostrar acá.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

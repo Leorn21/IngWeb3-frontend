@@ -43,3 +43,60 @@ export interface FiltroOrdenes {
   size: number;
   sort: string | null;
 }
+
+/** Un cambio de estado del historial (orden_estado_log): quién lo hizo y cuándo. */
+export interface CambioEstado {
+  estadoAnterior: number | null;
+  estadoNuevo: number;
+  fecha: string;
+  usuario: string;
+  observaciones: string | null;
+}
+
+/**
+ * Detalle de una orden: GET /api/v1/ordenes/{numeroOrden} (OrdenDetalleResponse). No trae la contraseña de
+ * activación. Las fechas de cada evento son null hasta que el evento ocurre.
+ */
+export interface OrdenDetalle {
+  numeroOrden: number;
+  codigoExterno: string | null;
+  estado: number;
+  camion: {
+    patente: string | null;
+    descripcion: string | null;
+    codigoExterno: string | null;
+    cisternas: { nombre: string; capacidadLitros: number }[];
+  };
+  chofer: {
+    nombre: string;
+    apellido: string;
+    documento: string | null;
+    codigoExterno: string | null;
+  };
+  cliente: { razonSocial: string; contacto: string | null; codigoExterno: string | null };
+  producto: { nombre: string; descripcion: string | null; codigoExterno: string | null };
+  preset: number;
+  tara: number | null;
+  pesajeFinal: number | null;
+  fechaCargaPrevista: string;
+  fechaRecepcion: string;
+  fechaPesajeInicial: string | null;
+  fechaInicioCarga: string | null;
+  fechaFinCarga: string | null;
+  fechaPesajeFinal: string | null;
+  ultimaMasaAcumulada: number | null;
+  ultimaDensidad: number | null;
+  ultimaTemperatura: number | null;
+  ultimoCaudal: number | null;
+  fechaUltimoDato: string | null;
+  historial: CambioEstado[];
+}
+
+/** Lectura guardada en detalle_carga: GET /api/v1/ordenes/{numeroOrden}/detalles. */
+export interface LecturaCarga {
+  fecha: string;
+  masaAcumulada: number;
+  densidad: number;
+  temperatura: number;
+  caudal: number;
+}
