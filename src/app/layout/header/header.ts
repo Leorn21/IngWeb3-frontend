@@ -5,10 +5,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../core/auth/auth.service';
+import { TiempoRealService } from '../../core/websocket/tiempo-real.service';
 
 /**
- * Barra superior: marca, usuario logueado con su rol y logout. Más adelante se suman el indicador de
- * conexión en vivo (06) y el contador de alarmas pendientes (09).
+ * Barra superior: marca, indicador de conexión en vivo, usuario logueado con su rol y logout. Más adelante se
+ * suma el contador de alarmas pendientes (09).
  */
 @Component({
   selector: 'app-header',
@@ -18,4 +19,5 @@ import { AuthService } from '../../core/auth/auth.service';
 })
 export class Header {
   protected readonly auth = inject(AuthService);
+  protected readonly tiempoReal = inject(TiempoRealService);
 }
