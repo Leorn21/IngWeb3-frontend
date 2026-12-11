@@ -63,6 +63,18 @@
   }
 }
 
+.alarmas {
+  color: #fff;
+
+  &.activo {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &.hay-pendientes mat-icon {
+    color: #fca5a5;
+  }
+}
+
 .usuario {
   display: flex;
   align-items: center;

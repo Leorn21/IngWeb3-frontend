@@ -1,12 +1,21 @@
 import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 import { App } from './app';
+import { AlarmasPendientesService } from './core/alarmas/alarmas-pendientes.service';
 import { TiempoRealService } from './core/websocket/tiempo-real.service';
 
 // Reemplazo del WebSocket: en los tests no se abre ninguna conexión
-const tiempoRealDePrueba = { conectado: () => false, ordenes$: EMPTY, reconectado$: EMPTY };
+const tiempoRealDePrueba = {
+  conectado: () => false,
+  ordenes$: EMPTY,
+  alarmas$: EMPTY,
+  reconectado$: EMPTY,
+};
+// Reemplazo del contador de alarmas: no pide nada al back
+const alarmasPendientesDePrueba = { cantidad: signal(2) };
 
 describe('App', () => {
   beforeEach(() => localStorage.clear());
@@ -18,6 +27,7 @@ describe('App', () => {
         provideRouter([]),
         provideHttpClient(),
         { provide: TiempoRealService, useValue: tiempoRealDePrueba },
+        { provide: AlarmasPendientesService, useValue: alarmasPendientesDePrueba },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
@@ -44,5 +54,8 @@ describe('App', () => {
     expect(header?.textContent).toContain('operador');
     expect(header?.textContent).toContain('Operador');
     expect(header?.textContent).toContain('Sin conexión');
+    expect(header?.querySelector('a.alarmas')?.getAttribute('aria-label')).toBe(
+      'Alarmas de temperatura: 2 pendientes',
+    );
   });
 });

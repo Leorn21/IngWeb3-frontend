@@ -67,6 +67,30 @@ body {
   color: #166534;
 }
 
+// Estado de la alarma (listado, detalle y diálogo): <span class="estado-alarma alarma-PENDIENTE">
+.estado-alarma {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+}
+.alarma-PENDIENTE {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.alarma-ACEPTADA {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+// Aviso de alarma nueva (AlarmasPendientesService)
+.snack-alarma {
+  --mat-snack-bar-container-color: #991b1b;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fecaca;
+}
+
 // Avisos globales (Notificador)
 .snack-error {
   --mat-snack-bar-container-color: var(--mat-sys-error-container);

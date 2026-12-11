@@ -22,6 +22,7 @@ import {
 } from '../../../shared/ordenes/estado-orden';
 import { cambioEnDetalle } from '../../../shared/ordenes/tiempo-real';
 import { relojPorSegundo } from '../../../shared/reloj';
+import { AlarmasOrden } from './alarmas-orden/alarmas-orden';
 import { ConciliacionOrden } from './conciliacion/conciliacion';
 import { datosDelGrafico, GRAFICOS, OPCIONES_GRAFICO } from './graficos-carga';
 import { lineaDeTiempo } from './linea-de-tiempo';
@@ -29,7 +30,7 @@ import { lineaDeTiempo } from './linea-de-tiempo';
 /**
  * Detalle de una orden (/ordenes/:numeroOrden): datos, línea de tiempo con quién hizo cada paso, estado de
  * la carga (ETA y tiempo transcurrido con los cálculos del monitor), conciliación si está finalizada y
- * gráficos de las lecturas guardadas.
+ * gráficos de las lecturas guardadas y alarmas de temperatura de la orden.
  * Por WebSocket se actualiza en vivo: los gráficos suman cada lectura que llega (al recargar, se ven solo las
  * guardadas en detalle_carga).
  */
@@ -42,6 +43,7 @@ import { lineaDeTiempo } from './linea-de-tiempo';
     EtaPipe,
     TranscurridoPipe,
     BaseChartDirective,
+    AlarmasOrden,
     ConciliacionOrden,
     MatButtonModule,
     MatCardModule,

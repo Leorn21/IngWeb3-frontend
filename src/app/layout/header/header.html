@@ -20,6 +20,24 @@
       <span class="punto" aria-hidden="true"></span>
       {{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}
     </span>
+    <a
+      mat-icon-button
+      class="alarmas"
+      routerLink="/alarmas"
+      routerLinkActive="activo"
+      [class.hay-pendientes]="(alarmas.cantidad() ?? 0) > 0"
+      [matBadge]="alarmas.cantidad() || null"
+      matBadgeColor="warn"
+      [matBadgeHidden]="!alarmas.cantidad()"
+      [matTooltip]="
+        alarmas.cantidad()
+          ? alarmas.cantidad() + ' alarma(s) de temperatura pendiente(s)'
+          : 'Alarmas de temperatura'
+      "
+      [attr.aria-label]="'Alarmas de temperatura: ' + (alarmas.cantidad() ?? 0) + ' pendientes'"
+    >
+      <mat-icon>{{ alarmas.cantidad() ? 'notifications_active' : 'notifications' }}</mat-icon>
+    </a>
     <div class="usuario">
       <mat-icon aria-hidden="true">account_circle</mat-icon>
       <div class="datos">

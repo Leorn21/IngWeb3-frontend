@@ -207,15 +207,6 @@
     </mat-card-content>
   </mat-card>
 
-  <div class="columnas">
-    <!-- Final 09: alarmas de temperatura de la orden -->
-    <mat-card appearance="outlined" class="reservado">
-      <mat-card-header>
-        <mat-card-title>Alarmas de temperatura</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p class="vacio">Las alarmas de temperatura de la orden se van a mostrar acá.</p>
-      </mat-card-content>
-    </mat-card>
-  </div>
+  <!-- Alarmas de temperatura de la orden (se aceptan desde acá) -->
+  <app-alarmas-orden [numeroOrden]="o.numeroOrden" />
 }
