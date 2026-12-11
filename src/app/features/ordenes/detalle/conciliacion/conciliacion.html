@@ -1,0 +1,75 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Conciliación</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (datos(); as c) {
+      <dl class="valores">
+        <div>
+          <dt>Pesaje inicial</dt>
+          <dd>{{ c.pesajeInicial | number: '1.0-2' }} kg</dd>
+        </div>
+        <div>
+          <dt>Pesaje final</dt>
+          <dd>{{ c.pesajeFinal | number: '1.0-2' }} kg</dd>
+        </div>
+        <div>
+          <dt>Neto por balanza</dt>
+          <dd>{{ c.netoPorBalanza | number: '1.0-2' }} kg</dd>
+        </div>
+        <div>
+          <dt>Masa del caudalímetro</dt>
+          <dd>{{ c.productoCargado | number: '1.0-2' }} kg</dd>
+        </div>
+      </dl>
+
+      <!-- El ícono y el texto dicen lo mismo que el color -->
+      <div class="diferencia" [class.fuera]="fueraDeTolerancia()">
+        <mat-icon aria-hidden="true">{{
+          fueraDeTolerancia() ? 'warning' : 'check_circle'
+        }}</mat-icon>
+        <div>
+          <span class="rotulo">Diferencia (balanza − caudalímetro)</span>
+          <span class="masa">
+            {{ c.diferenciaBalanzaCaudalimetro > 0 ? '+' : ''
+            }}{{ c.diferenciaBalanzaCaudalimetro | number: '1.0-2' }} kg
+            @if (porcentaje() !== null) {
+              ({{ porcentaje()! > 0 ? '+' : '' }}{{ porcentaje() | number: '1.2-2' }} %)
+            }
+          </span>
+          <span class="rotulo">
+            {{ fueraDeTolerancia() ? 'Fuera' : 'Dentro' }} de la tolerancia de ±{{ tolerancia }} %
+          </span>
+        </div>
+      </div>
+
+      <dl class="valores">
+        <div>
+          <dt>Temperatura promedio</dt>
+          <dd>
+            {{
+              c.promedioTemperatura === null
+                ? '—'
+                : (c.promedioTemperatura | number: '1.1-2') + ' °C'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>Densidad promedio</dt>
+          <dd>{{ c.promedioDensidad === null ? '—' : (c.promedioDensidad | number: '1.4-4') }}</dd>
+        </div>
+        <div>
+          <dt>Caudal promedio</dt>
+          <dd>
+            {{ c.promedioCaudal === null ? '—' : (c.promedioCaudal | number: '1.0-2') + ' kg/h' }}
+          </dd>
+        </div>
+      </dl>
+    } @else if (mensajeError()) {
+      <p class="error">{{ mensajeError() }}</p>
+      <button mat-button type="button" (click)="conciliacion.reload()">Reintentar</button>
+    } @else {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </mat-card-content>
+</mat-card>

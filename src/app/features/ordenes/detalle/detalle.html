@@ -83,6 +83,10 @@
     </mat-card-content>
   </mat-card>
 
+  @if (finalizada()) {
+    <app-conciliacion [numeroOrden]="o.numeroOrden" [enfocar]="irAConciliacion" />
+  }
+
   <div class="columnas">
     <!-- Línea de tiempo: cada evento con su fecha y quién lo hizo -->
     <mat-card appearance="outlined">
@@ -204,22 +208,6 @@
   </mat-card>
 
   <div class="columnas">
-    <!-- Final 05: conciliación de la orden (solo estado 4) -->
-    <mat-card appearance="outlined" class="reservado">
-      <mat-card-header>
-        <mat-card-title>Conciliación</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p class="vacio">
-          {{
-            finalizada()
-              ? 'La conciliación de la orden se va a mostrar acá.'
-              : 'Disponible cuando la orden esté finalizada.'
-          }}
-        </p>
-      </mat-card-content>
-    </mat-card>
-
     <!-- Final 09: alarmas de temperatura de la orden -->
     <mat-card appearance="outlined" class="reservado">
       <mat-card-header>

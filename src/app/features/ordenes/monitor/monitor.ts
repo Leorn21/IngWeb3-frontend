@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerIntl, MatDatepickerModule } from '@angular/material/datepicker';
@@ -21,9 +21,11 @@ import { TiempoRealService } from '../../../core/websocket/tiempo-real.service';
 import { EtaPipe, TranscurridoPipe } from '../../../shared/carga/carga.pipes';
 import {
   ESTADO_CON_PESAJE_INICIAL,
+  ESTADO_FINALIZADA,
   ESTADOS_ORDEN,
   EstadoOrdenPipe,
 } from '../../../shared/ordenes/estado-orden';
+import { ANCLA_CONCILIACION } from '../../../shared/ordenes/conciliacion';
 import { CalendarioEnCastellano } from '../../../shared/calendario-es';
 import { aDiaIso, deDiaIso } from '../../../shared/fechas';
 import { PaginadorEnCastellano } from '../../../shared/paginador-es';
@@ -50,6 +52,7 @@ const ESPERA_RECARGA_MS = 1000;
     EstadoOrdenPipe,
     EtaPipe,
     TranscurridoPipe,
+    RouterLink,
     MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
@@ -92,6 +95,8 @@ export class Monitor {
   });
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
+  protected readonly estadoFinalizada = ESTADO_FINALIZADA;
+  protected readonly anclaConciliacion = ANCLA_CONCILIACION;
   protected readonly estados = ESTADOS_ORDEN;
   protected readonly columnas = [
     'numeroOrden',
