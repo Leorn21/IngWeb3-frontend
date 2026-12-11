@@ -3,7 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SIN_NOTIFICAR_ERROR } from '../http/http-context';
-import { FiltroOrdenes, LecturaCarga, OrdenDetalle, OrdenListado, Pagina } from './ordenes.models';
+import {
+  Conciliacion,
+  FiltroOrdenes,
+  LecturaCarga,
+  OrdenDetalle,
+  OrdenListado,
+  Pagina,
+} from './ordenes.models';
 
 /** Consultas de órdenes. El token lo agrega el authInterceptor. */
 @Injectable({ providedIn: 'root' })
@@ -43,5 +50,17 @@ export class OrdenesService {
   /** Lecturas guardadas de la orden, de la más vieja a la más nueva (para los gráficos). */
   lecturas(numeroOrden: number): Observable<LecturaCarga[]> {
     return this.http.get<LecturaCarga[]>(`${environment.apiUrl}/ordenes/${numeroOrden}/detalles`);
+  }
+
+  /**
+   * Conciliación de una orden finalizada (en otro estado el back responde 409). Sin aviso global de error:
+   * la tarjeta muestra el suyo.
+   */
+  conciliacion(numeroOrden: number): Observable<Conciliacion> {
+    const context = new HttpContext().set(SIN_NOTIFICAR_ERROR, true);
+    return this.http.get<Conciliacion>(
+      `${environment.apiUrl}/ordenes/${numeroOrden}/conciliacion`,
+      { context },
+    );
   }
 }

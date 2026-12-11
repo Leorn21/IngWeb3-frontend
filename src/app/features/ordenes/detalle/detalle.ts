@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,18 +12,21 @@ import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2
 import { OrdenesService } from '../../../core/api/ordenes.service';
 import { mensajeDeError } from '../../../core/http/api-error';
 import { EtaPipe, TranscurridoPipe } from '../../../shared/carga/carga.pipes';
+import { ANCLA_CONCILIACION } from '../../../shared/ordenes/conciliacion';
 import {
   ESTADO_CON_PESAJE_INICIAL,
   ESTADO_FINALIZADA,
   EstadoOrdenPipe,
 } from '../../../shared/ordenes/estado-orden';
 import { relojPorSegundo } from '../../../shared/reloj';
+import { ConciliacionOrden } from './conciliacion/conciliacion';
 import { datosDelGrafico, GRAFICOS, OPCIONES_GRAFICO } from './graficos-carga';
 import { lineaDeTiempo } from './linea-de-tiempo';
 
 /**
  * Detalle de una orden (/ordenes/:numeroOrden): datos, línea de tiempo con quién hizo cada paso, estado de
- * la carga (ETA y tiempo transcurrido con los cálculos del monitor) y gráficos de las lecturas guardadas.
+ * la carga (ETA y tiempo transcurrido con los cálculos del monitor), conciliación si está finalizada y
+ * gráficos de las lecturas guardadas.
  */
 @Component({
   selector: 'app-detalle',
@@ -34,6 +37,7 @@ import { lineaDeTiempo } from './linea-de-tiempo';
     EtaPipe,
     TranscurridoPipe,
     BaseChartDirective,
+    ConciliacionOrden,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
@@ -101,6 +105,9 @@ export class Detalle {
 
   protected readonly cargando = computed(() => this.orden()?.estado === ESTADO_CON_PESAJE_INICIAL);
   protected readonly finalizada = computed(() => this.orden()?.estado === ESTADO_FINALIZADA);
+  /** Se entró con /ordenes/N#conciliacion (el acceso directo del monitor). */
+  protected readonly irAConciliacion =
+    inject(ActivatedRoute).snapshot.fragment === ANCLA_CONCILIACION;
   protected readonly ahora = relojPorSegundo(this.cargando);
 
   protected readonly graficos = GRAFICOS;
