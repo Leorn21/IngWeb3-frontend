@@ -30,6 +30,8 @@ services:
       DB_USER: ${DB_USER}
       DB_PASS: ${DB_PASS}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env (copiarlo de .env.example)}
+      # Temperatura (°C) por encima de la cual se dispara la alarma
+      ALARMA_TEMPERATURA_UMBRAL: ${ALARMA_TEMPERATURA_UMBRAL:-50}
       TZ: America/Argentina/Buenos_Aires
     ports:
       # Expuesto también directo para Postman y Swagger (http://localhost:8080)

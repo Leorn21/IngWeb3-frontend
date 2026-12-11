@@ -1,7 +1,8 @@
 /**
  * Fila del monitor: elemento de GET /api/v1/ordenes (OrdenListadoResponse del backend). Las fechas llegan
  * sin zona horaria (LocalDateTime), en hora de Argentina. Los últimos valores son null hasta la primera
- * lectura y la patente es null si el camión vino solo con código externo.
+ * lectura y la patente es null si el camión vino solo con código externo. alarmaPendiente: la orden tiene una
+ * alarma de temperatura sin aceptar (Final 07).
  */
 export interface OrdenListado {
   numeroOrden: number;
@@ -16,6 +17,7 @@ export interface OrdenListado {
   fechaUltimoDato: string | null;
   fechaRecepcion: string;
   fechaCargaPrevista: string;
+  alarmaPendiente: boolean;
 }
 
 /** Página de Spring Data serializada como DTO: {content, page}. */

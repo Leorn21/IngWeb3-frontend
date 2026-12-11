@@ -14,6 +14,7 @@ const fila = (cambios: Partial<OrdenListado> = {}): OrdenListado => ({
   fechaUltimoDato: '2026-12-15T08:10:00',
   fechaRecepcion: '2026-12-14T17:00:00',
   fechaCargaPrevista: '2026-12-15T08:00:00',
+  alarmaPendiente: false,
   ...cambios,
 });
 
