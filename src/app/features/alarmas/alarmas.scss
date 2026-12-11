@@ -1,0 +1,100 @@
+.encabezado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    font: var(--mat-sys-headline-small);
+    margin: 0;
+  }
+}
+
+.espacio {
+  flex: 1;
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filtro-estado {
+  width: 200px;
+}
+
+.filtro-numero {
+  width: 200px;
+}
+
+.tabla {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+th,
+td {
+  white-space: nowrap;
+}
+
+.numero {
+  text-align: right;
+}
+
+.temperatura {
+  font-weight: 500;
+}
+
+tr.pendiente .temperatura {
+  color: var(--mat-sys-error);
+}
+
+.enlace-orden {
+  color: var(--gl-azul);
+  font-weight: 500;
+}
+
+// La observación puede ser larga: esta columna sí hace salto de línea
+.aceptacion {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 360px;
+
+  .quien,
+  .observacion {
+    display: block;
+  }
+
+  .observacion {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .sin-observacion {
+    font-style: italic;
+  }
+}
+
+.acciones {
+  text-align: right;
+}
+
+.sin-datos {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

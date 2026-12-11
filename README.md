@@ -86,14 +86,17 @@ Si algún puerto está ocupado, cambialo en `.env` (`NGINX_HOST_PORT`, `BACKEND_
     ├── environments/         URLs de la API y del WebSocket (relativas)
     └── app/
         ├── core/
-        │   ├── api/          servicios HTTP y modelos de la API (órdenes)
+        │   ├── alarmas/      contador de alarmas pendientes del header y aviso de alarma nueva
+        │   ├── api/          servicios HTTP y modelos de la API (órdenes y alarmas)
         │   ├── auth/         AuthService (login, sesión, roles), guards
         │   ├── http/         interceptores (token y 401, avisos de error), mensajes de error
-        │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes en vivo (/topic/ordenes)
-        ├── layout/           header (conexión en vivo, usuario, rol, logout)
+        │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes y alarmas en vivo
+        │                     (/topic/ordenes y /topic/alarmas)
+        ├── layout/           header (conexión en vivo, alarmas pendientes, usuario, rol, logout)
         ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj,
-        │                     qué hacer con cada orden que llega en vivo (monitor y detalle)
-        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor y detalle)
+        │                     qué hacer con cada orden que llega en vivo (monitor y detalle), textos y filtros de alarmas
+        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor y detalle),
+                              alarmas (listado y diálogo de aceptación)
 ```
 
 ## Integrantes

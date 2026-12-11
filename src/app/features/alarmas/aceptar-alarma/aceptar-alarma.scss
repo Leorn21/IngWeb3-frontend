@@ -1,0 +1,30 @@
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+  margin: 0 0 16px;
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font: var(--mat-sys-body-large);
+  }
+
+  .temperatura {
+    color: var(--mat-sys-error);
+    font-weight: 500;
+  }
+}
+
+.observacion {
+  width: 100%;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--mat-sys-error);
+}

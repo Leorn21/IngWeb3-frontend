@@ -1,12 +1,14 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RxStomp, RxStompState } from '@stomp/rx-stomp';
-import { map, Observable, Subject } from 'rxjs';
+import { map, Observable, share, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Alarma } from '../api/alarmas.models';
 import { OrdenListado } from '../api/ordenes.models';
 import { AuthService } from '../auth/auth.service';
 
 const TOPIC_ORDENES = '/topic/ordenes';
+const TOPIC_ALARMAS = '/topic/alarmas';
 /** Si se corta la conexión, se reintenta cada 5 s. */
 const ESPERA_RECONEXION_MS = 5000;
 
@@ -29,6 +31,15 @@ export class TiempoRealService {
   readonly ordenes$: Observable<OrdenListado> = this.rxStomp
     .watch(TOPIC_ORDENES)
     .pipe(map((mensaje) => JSON.parse(mensaje.body) as OrdenListado));
+
+  /**
+   * Cada alarma que se crea (estado PENDIENTE) o se acepta (ACEPTADA), con los mismos datos que el listado de
+   * alarmas. share(): el contador del header y las pantallas abiertas usan una sola suscripción al topic.
+   */
+  readonly alarmas$: Observable<Alarma> = this.rxStomp.watch(TOPIC_ALARMAS).pipe(
+    map((mensaje) => JSON.parse(mensaje.body) as Alarma),
+    share(),
+  );
 
   /**
    * Avisa cuando la conexión vuelve después de un corte. Los mensajes del corte se perdieron: las pantallas

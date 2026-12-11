@@ -1,0 +1,63 @@
+<mat-card appearance="outlined" [class.con-pendiente]="pendientes() > 0">
+  <mat-card-header>
+    <mat-card-title>
+      Alarmas de temperatura
+      @if (pendientes() > 0) {
+        <span class="estado-alarma alarma-PENDIENTE">{{ pendientes() }} pendiente</span>
+      }
+    </mat-card-title>
+    <span class="espacio"></span>
+    <a mat-button [routerLink]="['/alarmas']" [queryParams]="{ numeroOrden: numeroOrden() }">
+      Ver en Alarmas
+    </a>
+  </mat-card-header>
+  @if (alarmas.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    @if (lista().length === 0) {
+      <p class="vacio">
+        @if (alarmas.isLoading()) {
+          Cargando…
+        } @else if (alarmas.error()) {
+          No se pudieron cargar las alarmas.
+        } @else {
+          La orden no tuvo alarmas de temperatura.
+        }
+      </p>
+    } @else {
+      <ul class="alarmas">
+        @for (a of lista(); track a.id) {
+          <li [class.pendiente]="a.estado === 'PENDIENTE'">
+            <div class="cabecera">
+              <span class="estado-alarma alarma-{{ a.estado }}">{{ textoEstado(a.estado) }}</span>
+              <span class="temperatura">{{ a.temperatura | number: '1.1-2' }} °C</span>
+              <span class="fecha">{{ a.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
+              <span class="espacio"></span>
+              @if (a.estado === 'PENDIENTE') {
+                <button mat-flat-button type="button" (click)="aceptar(a)">
+                  <mat-icon>check</mat-icon>
+                  Aceptar
+                </button>
+              }
+            </div>
+            <span class="valores">
+              Masa {{ a.masaAcumulada | number: '1.0-0' }} kg · Densidad
+              {{ a.densidad | number: '1.4-4' }} · Caudal {{ a.caudal | number: '1.0-0' }} kg/h
+            </span>
+            @if (a.estado === 'ACEPTADA') {
+              <span class="aceptacion">
+                Aceptada por <strong>{{ a.usuarioAcepto }}</strong> el
+                {{ a.fechaAceptacion | date: 'dd/MM/yyyy' }} a las
+                {{ a.fechaAceptacion | date: 'HH:mm:ss' }}
+              </span>
+              @if (a.observacion) {
+                <span class="observacion">“{{ a.observacion }}”</span>
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+  </mat-card-content>
+</mat-card>

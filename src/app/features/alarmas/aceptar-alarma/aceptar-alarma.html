@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Aceptar alarma de la orden {{ alarma.numeroOrden }}</h2>
+
+<mat-dialog-content>
+  <dl class="resumen">
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ alarma.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+    </div>
+    <div>
+      <dt>Temperatura</dt>
+      <dd class="temperatura">{{ alarma.temperatura | number: '1.1-2' }} °C</dd>
+    </div>
+    <div>
+      <dt>Masa acumulada</dt>
+      <dd>{{ alarma.masaAcumulada | number: '1.0-0' }} kg</dd>
+    </div>
+    <div>
+      <dt>Caudal</dt>
+      <dd>{{ alarma.caudal | number: '1.0-0' }} kg/h</dd>
+    </div>
+  </dl>
+
+  <form id="form-aceptar" [formGroup]="form" (ngSubmit)="aceptar()">
+    <mat-form-field appearance="outline" class="observacion">
+      <mat-label>Observación (opcional)</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="observacion"
+        [maxlength]="largoMaximo"
+        placeholder="Por ejemplo: se revisó la cisterna"
+      ></textarea>
+      <mat-hint align="end">{{ observacion.value.length }} / {{ largoMaximo }}</mat-hint>
+    </mat-form-field>
+  </form>
+
+  @if (error(); as mensaje) {
+    <p class="error" role="alert">{{ mensaje }}</p>
+  }
+</mat-dialog-content>
+
+@if (enviando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="enviando()">Cancelar</button>
+  <button
+    mat-flat-button
+    type="submit"
+    form="form-aceptar"
+    [disabled]="enviando() || observacion.invalid"
+  >
+    Aceptar alarma
+  </button>
+</mat-dialog-actions>

@@ -23,6 +23,11 @@ export const routes: Routes = [
         title: 'Detalle de orden · GasLogix',
         loadComponent: () => import('./features/ordenes/detalle/detalle').then((m) => m.Detalle),
       },
+      {
+        path: 'alarmas',
+        title: 'Alarmas · GasLogix',
+        loadComponent: () => import('./features/alarmas/alarmas').then((m) => m.Alarmas),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
