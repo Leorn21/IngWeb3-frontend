@@ -1,8 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { FiltroOrdenes, OrdenListado, Pagina } from './ordenes.models';
+import { SIN_NOTIFICAR_ERROR } from '../http/http-context';
+import { FiltroOrdenes, LecturaCarga, OrdenDetalle, OrdenListado, Pagina } from './ordenes.models';
 
 /** Consultas de órdenes. El token lo agrega el authInterceptor. */
 @Injectable({ providedIn: 'root' })
@@ -28,5 +29,19 @@ export class OrdenesService {
       params = params.set('sort', filtro.sort);
     }
     return this.http.get<Pagina<OrdenListado>>(`${environment.apiUrl}/ordenes`, { params });
+  }
+
+  /**
+   * Detalle de una orden. Sin aviso global de error: la pantalla muestra el suyo (por ejemplo, "la orden no
+   * existe" con un 404).
+   */
+  obtener(numeroOrden: number): Observable<OrdenDetalle> {
+    const context = new HttpContext().set(SIN_NOTIFICAR_ERROR, true);
+    return this.http.get<OrdenDetalle>(`${environment.apiUrl}/ordenes/${numeroOrden}`, { context });
+  }
+
+  /** Lecturas guardadas de la orden, de la más vieja a la más nueva (para los gráficos). */
+  lecturas(numeroOrden: number): Observable<LecturaCarga[]> {
+    return this.http.get<LecturaCarga[]>(`${environment.apiUrl}/ordenes/${numeroOrden}/detalles`);
   }
 }

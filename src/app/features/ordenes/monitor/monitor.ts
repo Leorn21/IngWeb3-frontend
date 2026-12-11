@@ -194,8 +194,9 @@ export class Monitor {
     this.navegar({ page: evento.pageIndex || null, size: evento.pageSize });
   }
 
+  /** Abre el detalle. `desdeMonitor` le avisa al detalle que "Volver" puede regresar con estos filtros. */
   abrir(numeroOrden: number): void {
-    this.router.navigate(['/ordenes', numeroOrden]);
+    this.router.navigate(['/ordenes', numeroOrden], { state: { desdeMonitor: true } });
   }
 
   /** Cambia los query params (null los saca de la URL). Al filtrar u ordenar se vuelve a la página 0. */

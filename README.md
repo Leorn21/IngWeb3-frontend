@@ -91,7 +91,7 @@ Si algún puerto está ocupado, cambialo en `.env` (`NGINX_HOST_PORT`, `BACKEND_
         │   └── http/         interceptores (token y 401, avisos de error), mensajes de error
         ├── layout/           header (usuario, rol, logout)
         ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj
-        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor)
+        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor y detalle)
 ```
 
 ## Integrantes
