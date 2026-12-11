@@ -7,6 +7,19 @@
   <span class="espacio"></span>
 
   @if (auth.logueado()) {
+    <span
+      class="conexion"
+      [class.en-vivo]="tiempoReal.conectado()"
+      role="status"
+      [matTooltip]="
+        tiempoReal.conectado()
+          ? 'Los datos se actualizan solos'
+          : 'Sin conexión en tiempo real: reintentando. Podés usar Actualizar'
+      "
+    >
+      <span class="punto" aria-hidden="true"></span>
+      {{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}
+    </span>
     <div class="usuario">
       <mat-icon aria-hidden="true">account_circle</mat-icon>
       <div class="datos">

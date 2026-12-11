@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,8 +15,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FiltroOrdenes } from '../../../core/api/ordenes.models';
+import { FiltroOrdenes, OrdenListado } from '../../../core/api/ordenes.models';
 import { OrdenesService } from '../../../core/api/ordenes.service';
+import { TiempoRealService } from '../../../core/websocket/tiempo-real.service';
 import { EtaPipe, TranscurridoPipe } from '../../../shared/carga/carga.pipes';
 import {
   ESTADO_CON_PESAJE_INICIAL,
@@ -28,11 +29,14 @@ import { ANCLA_CONCILIACION } from '../../../shared/ordenes/conciliacion';
 import { CalendarioEnCastellano } from '../../../shared/calendario-es';
 import { aDiaIso, deDiaIso } from '../../../shared/fechas';
 import { PaginadorEnCastellano } from '../../../shared/paginador-es';
+import { cambioEnMonitor } from '../../../shared/ordenes/tiempo-real';
 import { relojPorSegundo } from '../../../shared/reloj';
 
 const TAMANIO_POR_DEFECTO = 20;
 /** Espera después de la última tecla antes de buscar por número, para no pedir una página por dígito. */
 const ESPERA_BUSQUEDA_MS = 400;
+/** Espera antes de recargar la página por un aviso del WebSocket (junta varios avisos en un pedido). */
+const ESPERA_RECARGA_MS = 1000;
 
 /**
  * Monitor de órdenes. Filtros, orden y página viven en la URL
@@ -150,12 +154,78 @@ export class Monitor {
     return f.estado !== null || f.numeroOrden !== null || f.desde !== null || f.hasta !== null;
   });
 
+  // Tiempo real: órdenes que llegan por WebSocket
+  private readonly tiempoReal = inject(TiempoRealService);
+  /** Órdenes que después de recargar siguieron sin aparecer en la página (número → estado). */
+  private readonly fueraDePagina = new Map<number, number>();
+  /** Órdenes que pidieron una recarga que todavía no salió (se juntan durante la espera). */
+  private readonly pendientes = new Map<number, number>();
+  /** Órdenes que pidieron la recarga en curso: al terminar se ve si aparecieron en la página. */
+  private readonly enRecarga = new Map<number, number>();
+  private temporizadorRecarga?: ReturnType<typeof setTimeout>;
+
   constructor() {
     // El calendario muestra el rango de la URL (al entrar, con F5 o al limpiar los filtros)
     effect(() => {
       const f = this.filtro();
       this.rango.setValue({ desde: deDiaIso(f.desde), hasta: deDiaIso(f.hasta) });
+      // Con otro filtro, orden o página, lo que estaba fuera de la página puede estar adentro
+      this.fueraDePagina.clear();
+      this.enRecarga.clear();
     });
+
+    // Al terminar una recarga: las órdenes que la pidieron y no aparecieron quedan anotadas como fuera de la página
+    effect(() => {
+      const numeros = new Set(this.filas().map((f) => f.numeroOrden));
+      if (this.ordenes.isLoading()) {
+        return;
+      }
+      untracked(() => {
+        this.enRecarga.forEach((estado, numero) => {
+          if (!numeros.has(numero)) {
+            this.fueraDePagina.set(numero, estado);
+          }
+        });
+        this.enRecarga.clear();
+      });
+    });
+
+    this.tiempoReal.ordenes$.pipe(takeUntilDestroyed()).subscribe((orden) => this.recibir(orden));
+    // Después de un corte se perdieron mensajes: se vuelve a pedir la página
+    this.tiempoReal.reconectado$.pipe(takeUntilDestroyed()).subscribe(() => this.ordenes.reload());
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizadorRecarga));
+  }
+
+  /** Una orden que llegó por WebSocket: se actualiza su fila, se recarga la página o se ignora. */
+  private recibir(orden: OrdenListado): void {
+    if (!this.ordenes.hasValue()) {
+      return;
+    }
+    const cambio = cambioEnMonitor(this.filas(), orden, this.filtro(), this.fueraDePagina);
+    if (cambio.accion === 'actualizar') {
+      // Durante una recarga no se toca la página: cambiarla cancelaría el pedido, y la recarga ya trae lo nuevo
+      if (!this.ordenes.isLoading()) {
+        this.ordenes.update((pagina) => pagina && { ...pagina, content: cambio.filas });
+      }
+    } else if (cambio.accion === 'recargar') {
+      if (!this.filas().some((f) => f.numeroOrden === orden.numeroOrden)) {
+        this.pendientes.set(orden.numeroOrden, orden.estado);
+      }
+      this.programarRecarga();
+    }
+  }
+
+  /** Junta los avisos de un segundo en una sola recarga (varias órdenes nuevas seguidas = un pedido). */
+  private programarRecarga(): void {
+    if (this.temporizadorRecarga) {
+      return;
+    }
+    this.temporizadorRecarga = setTimeout(() => {
+      this.temporizadorRecarga = undefined;
+      this.pendientes.forEach((estado, numero) => this.enRecarga.set(numero, estado));
+      this.pendientes.clear();
+      this.ordenes.reload();
+    }, ESPERA_RECARGA_MS);
   }
 
   cambiarEstado(estado: number | null): void {

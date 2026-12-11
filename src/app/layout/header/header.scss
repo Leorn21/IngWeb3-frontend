@@ -39,6 +39,30 @@
   }
 }
 
+.conexion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--mat-sys-label-medium);
+  color: #94a3b8;
+
+  .punto {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+
+  &.en-vivo {
+    color: #4ade80;
+
+    .punto {
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+  }
+}
+
 .usuario {
   display: flex;
   align-items: center;

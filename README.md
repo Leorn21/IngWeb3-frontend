@@ -88,9 +88,11 @@ Si algún puerto está ocupado, cambialo en `.env` (`NGINX_HOST_PORT`, `BACKEND_
         ├── core/
         │   ├── api/          servicios HTTP y modelos de la API (órdenes)
         │   ├── auth/         AuthService (login, sesión, roles), guards
-        │   └── http/         interceptores (token y 401, avisos de error), mensajes de error
-        ├── layout/           header (usuario, rol, logout)
-        ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj
+        │   ├── http/         interceptores (token y 401, avisos de error), mensajes de error
+        │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes en vivo (/topic/ordenes)
+        ├── layout/           header (conexión en vivo, usuario, rol, logout)
+        ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj,
+        │                     qué hacer con cada orden que llega en vivo (monitor y detalle)
         └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor y detalle)
 ```
 
