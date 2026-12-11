@@ -100,3 +100,22 @@ export interface LecturaCarga {
   temperatura: number;
   caudal: number;
 }
+
+/**
+ * Conciliación de una orden finalizada: GET /api/v1/ordenes/{numeroOrden}/conciliacion. Masas en kg,
+ * temperatura en °C y caudal en kg/h. Los promedios son null si no quedaron lecturas guardadas.
+ */
+export interface Conciliacion {
+  numeroOrden: number;
+  pesajeInicial: number;
+  pesajeFinal: number;
+  /** Masa que midió el caudalímetro. */
+  productoCargado: number;
+  /** pesajeFinal − pesajeInicial. */
+  netoPorBalanza: number;
+  /** netoPorBalanza − productoCargado: positiva si la balanza pesó más de lo que midió el caudalímetro. */
+  diferenciaBalanzaCaudalimetro: number;
+  promedioTemperatura: number | null;
+  promedioDensidad: number | null;
+  promedioCaudal: number | null;
+}
