@@ -46,3 +46,5 @@ Thumbs.db
 # GasLogix
 .env
 /infra-dev/mysql/init/*.sql
+.env.prod
+/infra-prod/mysql/init/*.sql
