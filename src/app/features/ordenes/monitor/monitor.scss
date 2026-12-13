@@ -55,6 +55,27 @@ td {
   white-space: nowrap;
 }
 
+// Tabla compacta: menos relleno entre columnas (Material trae 16 px a cada lado) para que las 12 columnas
+// entren sin scroll en una pantalla de notebook. La primera y la última conservan el margen del borde.
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  padding: 0 var(--gl-espacio-s);
+
+  &:first-child {
+    padding-left: var(--gl-espacio-m);
+  }
+
+  &:last-child {
+    padding-right: var(--gl-espacio-m);
+  }
+}
+
+// Los títulos con unidad ("Carga actual (kg)") pueden ir en dos renglones: la columna toma el ancho del dato
+.mat-mdc-header-cell {
+  white-space: normal;
+  line-height: 1.2;
+}
+
 .numero {
   text-align: right;
 }
@@ -95,4 +116,11 @@ td {
   padding: 24px;
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
+}
+
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--gl-espacio-xs) 0;
 }

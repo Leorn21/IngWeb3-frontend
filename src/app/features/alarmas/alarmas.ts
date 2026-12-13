@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -23,6 +23,7 @@ import {
   textoEstadoAlarma,
 } from '../../shared/alarmas/alarmas';
 import { PaginadorEnCastellano } from '../../shared/paginador-es';
+import { Skeleton } from '../../shared/skeleton/skeleton';
 import { abrirAceptarAlarma } from './aceptar-alarma/aceptar-alarma';
 
 const TAMANIO_POR_DEFECTO = 20;
@@ -42,7 +43,6 @@ const ESPERA_RECARGA_MS = 500;
   imports: [
     DatePipe,
     DecimalPipe,
-    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -53,6 +53,7 @@ const ESPERA_RECARGA_MS = 500;
     MatSortModule,
     MatTableModule,
     MatTooltipModule,
+    Skeleton,
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: PaginadorEnCastellano }],
   templateUrl: './alarmas.html',
@@ -127,6 +128,11 @@ export class Alarmas {
       clearTimeout(this.temporizadorBusqueda);
       clearTimeout(this.temporizadorRecarga);
     });
+  }
+
+  /** Abre el detalle de la orden; con `desdeMonitor`, "Volver" regresa a las alarmas con sus filtros. */
+  abrirOrden(numeroOrden: number): void {
+    this.router.navigate(['/ordenes', numeroOrden], { state: { desdeMonitor: true } });
   }
 
   aceptar(alarma: Alarma): void {

@@ -1,17 +1,37 @@
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { map } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
 import { Header } from './layout/header/header';
+import { MenuLateral } from './layout/menu-lateral/menu-lateral';
+
+/** Por debajo de este ancho el menú lateral se oculta y se abre con el botón del header. */
+const PANTALLA_CHICA = '(max-width: 959.98px)';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header],
+  imports: [RouterOutlet, Header, MenuLateral, MatSidenavModule],
   template: `
     @if (auth.logueado()) {
-      <app-header />
-      <main class="contenido">
-        <router-outlet />
-      </main>
+      <app-header [botonMenu]="pantallaChica()" (alternarMenu)="menu.toggle()" />
+      <mat-sidenav-container class="cuerpo">
+        <mat-sidenav
+          #menu
+          class="lateral"
+          [mode]="pantallaChica() ? 'over' : 'side'"
+          [opened]="!pantallaChica()"
+        >
+          <app-menu-lateral (navego)="pantallaChica() && menu.close()" />
+        </mat-sidenav>
+        <mat-sidenav-content>
+          <main class="contenido">
+            <router-outlet />
+          </main>
+        </mat-sidenav-content>
+      </mat-sidenav-container>
     } @else {
       <router-outlet />
     }
@@ -20,10 +40,17 @@ import { Header } from './layout/header/header';
     :host {
       display: flex;
       flex-direction: column;
-      min-height: 100%;
+      height: 100%;
+    }
+    .cuerpo {
+      flex: 1;
+    }
+    .lateral {
+      width: 220px;
+      border-right: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 0;
     }
     .contenido {
-      flex: 1;
       padding: 24px;
       box-sizing: border-box;
       width: 100%;
@@ -34,4 +61,10 @@ import { Header } from './layout/header/header';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly pantallaChica = toSignal(
+    inject(BreakpointObserver)
+      .observe(PANTALLA_CHICA)
+      .pipe(map((r) => r.matches)),
+    { initialValue: false },
+  );
 }

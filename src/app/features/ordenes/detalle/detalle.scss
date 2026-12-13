@@ -180,3 +180,20 @@ mat-card-content {
   margin: 0;
 }
 
+// Skeleton de la primera carga
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gl-espacio-m);
+
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: var(--gl-espacio-m);
+  }
+}
+
+.grafico-cargando {
+  margin-top: var(--gl-espacio-m);
+}

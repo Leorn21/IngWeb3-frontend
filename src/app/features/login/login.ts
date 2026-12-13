@@ -55,7 +55,7 @@ export class Login {
     this.error.set(null);
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
-        const destino = this.volver()?.startsWith('/') ? this.volver()! : '/ordenes';
+        const destino = this.volver()?.startsWith('/') ? this.volver()! : '/inicio';
         this.router.navigateByUrl(destino);
       },
       error: (err: unknown) => {

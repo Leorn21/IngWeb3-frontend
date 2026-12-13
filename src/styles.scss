@@ -7,10 +7,57 @@
 
 html {
   height: 100%;
-  // Colores de la marca (docs/logo del backend)
+  // Design tokens de GasLogix: los valores base del diseño. Las pantallas usan estas variables (y las
+  // --mat-sys-* del theme de Material), nunca un color escrito a mano: así se cambian en un solo lugar.
+
+  // Marca (docs/logo del backend)
   --gl-navy: #0a1330;
   --gl-azul: #3b82f6;
+  --gl-azul-oscuro: #1e3a8a;
   --gl-cian: #22d3ee;
+
+  // Barra superior (texto sobre el fondo navy)
+  --gl-header-texto: #fff;
+  --gl-header-texto-suave: #94a3b8;
+  --gl-en-vivo: #4ade80;
+  --gl-header-alarma: #fca5a5;
+
+  // Estados de la orden: fondo y texto de cada chip o tarjeta
+  --gl-estado-1-fondo: #fef3c7;
+  --gl-estado-1-texto: #92400e;
+  --gl-estado-2-fondo: #dbeafe;
+  --gl-estado-2-texto: #1e40af;
+  --gl-estado-3-fondo: #ede9fe;
+  --gl-estado-3-texto: #5b21b6;
+  --gl-estado-4-fondo: #dcfce7;
+  --gl-estado-4-texto: #166534;
+
+  // Resultado bueno (conciliación dentro de la tolerancia): mismo verde que "Finalizada"
+  --gl-exito-fondo: var(--gl-estado-4-fondo);
+  --gl-exito-texto: var(--gl-estado-4-texto);
+
+  // Alarmas de temperatura
+  --gl-alarma-fondo: #fee2e2;
+  --gl-alarma-texto: #991b1b;
+  --gl-alarma-boton: #fecaca;
+  --gl-alarma-aceptada-fondo: #e2e8f0;
+  --gl-alarma-aceptada-texto: #334155;
+
+  // Gráficos del detalle (Chart.js los lee con colorDelTema)
+  --gl-grafico-masa: #3b82f6;
+  --gl-grafico-temperatura: #ef6c00;
+  --gl-grafico-densidad: #7c3aed;
+  --gl-grafico-caudal: #0891b2;
+  --gl-grafico-referencia: #94a3b8;
+
+  // Espacios y bordes
+  --gl-espacio-xs: 4px;
+  --gl-espacio-s: 8px;
+  --gl-espacio-m: 16px;
+  --gl-espacio-l: 24px;
+  --gl-espacio-xl: 32px;
+  --gl-radio-chip: 12px;
+  --gl-radio-tarjeta: 16px;
 
   @include mat.theme(
     (
@@ -46,49 +93,49 @@ body {
 .estado-orden {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 12px;
+  border-radius: var(--gl-radio-chip);
   font: var(--mat-sys-label-medium);
   white-space: nowrap;
 }
 .estado-1 {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--gl-estado-1-fondo);
+  color: var(--gl-estado-1-texto);
 }
 .estado-2 {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--gl-estado-2-fondo);
+  color: var(--gl-estado-2-texto);
 }
 .estado-3 {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--gl-estado-3-fondo);
+  color: var(--gl-estado-3-texto);
 }
 .estado-4 {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--gl-estado-4-fondo);
+  color: var(--gl-estado-4-texto);
 }
 
 // Estado de la alarma (listado, detalle y diálogo): <span class="estado-alarma alarma-PENDIENTE">
 .estado-alarma {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 12px;
+  border-radius: var(--gl-radio-chip);
   font: var(--mat-sys-label-medium);
   white-space: nowrap;
 }
 .alarma-PENDIENTE {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--gl-alarma-fondo);
+  color: var(--gl-alarma-texto);
 }
 .alarma-ACEPTADA {
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--gl-alarma-aceptada-fondo);
+  color: var(--gl-alarma-aceptada-texto);
 }
 
 // Aviso de alarma nueva (AlarmasPendientesService)
 .snack-alarma {
-  --mat-snack-bar-container-color: #991b1b;
-  --mat-snack-bar-supporting-text-color: #fff;
-  --mat-snack-bar-button-color: #fecaca;
+  --mat-snack-bar-container-color: var(--gl-alarma-texto);
+  --mat-snack-bar-supporting-text-color: var(--gl-header-texto);
+  --mat-snack-bar-button-color: var(--gl-alarma-boton);
 }
 
 // Avisos globales (Notificador)
@@ -96,4 +143,19 @@ body {
   --mat-snack-bar-container-color: var(--mat-sys-error-container);
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
   --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}
+
+// Impresión de la conciliación (ConciliacionOrden.imprimir): en la hoja sale solo la copia #impresion
+body > #impresion {
+  display: none;
+}
+
+@media print {
+  body.imprimiendo > :not(#impresion) {
+    display: none !important;
+  }
+
+  body.imprimiendo > #impresion {
+    display: block;
+  }
 }

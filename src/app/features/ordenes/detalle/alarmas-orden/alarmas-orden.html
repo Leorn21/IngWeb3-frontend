@@ -11,15 +11,18 @@
       Ver en Alarmas
     </a>
   </mat-card-header>
-  @if (alarmas.isLoading()) {
+  @if (alarmas.isLoading() && alarmas.hasValue()) {
     <mat-progress-bar mode="indeterminate" />
   }
   <mat-card-content>
-    @if (lista().length === 0) {
+    @if (lista().length === 0 && alarmas.isLoading()) {
+      <div class="esqueleto" aria-busy="true" aria-label="Cargando las alarmas de la orden">
+        <app-skeleton alto="22px" />
+        <app-skeleton ancho="70%" alto="22px" />
+      </div>
+    } @else if (lista().length === 0) {
       <p class="vacio">
-        @if (alarmas.isLoading()) {
-          Cargando…
-        } @else if (alarmas.error()) {
+        @if (alarmas.error()) {
           No se pudieron cargar las alarmas.
         } @else {
           La orden no tuvo alarmas de temperatura.

@@ -11,7 +11,7 @@
   box-sizing: border-box;
   background:
     radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.18), transparent 40%),
-    linear-gradient(135deg, #1e3a8a 0%, #0f1e4a 55%, var(--gl-navy) 100%);
+    linear-gradient(135deg, var(--gl-azul-oscuro) 0%, var(--gl-navy) 100%);
 }
 
 .panel {

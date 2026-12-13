@@ -1,19 +1,30 @@
 import { ChartData, ChartOptions } from 'chart.js';
 import { LecturaCarga } from '../../../core/api/ordenes.models';
+import { colorDelTema } from '../../../shared/tema/tema';
 
-/** Una pestaña de gráficos: qué variable de la lectura muestra, su unidad y su color. */
+/** Una pestaña de gráficos: qué variable de la lectura muestra, su unidad y el token de su color (styles.scss). */
 export interface Grafico {
   titulo: string;
   campo: keyof Omit<LecturaCarga, 'fecha'>;
   unidad: string;
-  color: string;
+  colorToken: string;
 }
 
 export const GRAFICOS: Grafico[] = [
-  { titulo: 'Masa acumulada', campo: 'masaAcumulada', unidad: 'kg', color: '#3b82f6' },
-  { titulo: 'Temperatura', campo: 'temperatura', unidad: '°C', color: '#ef6c00' },
-  { titulo: 'Densidad', campo: 'densidad', unidad: '', color: '#7c3aed' },
-  { titulo: 'Caudal', campo: 'caudal', unidad: 'kg/h', color: '#0891b2' },
+  {
+    titulo: 'Masa acumulada',
+    campo: 'masaAcumulada',
+    unidad: 'kg',
+    colorToken: '--gl-grafico-masa',
+  },
+  {
+    titulo: 'Temperatura',
+    campo: 'temperatura',
+    unidad: '°C',
+    colorToken: '--gl-grafico-temperatura',
+  },
+  { titulo: 'Densidad', campo: 'densidad', unidad: '', colorToken: '--gl-grafico-densidad' },
+  { titulo: 'Caudal', campo: 'caudal', unidad: 'kg/h', colorToken: '--gl-grafico-caudal' },
 ];
 
 /** "2026-12-15T08:10:05" → "08:10:05". Las lecturas van cada 10 s parejos: alcanza con la hora como etiqueta. */
@@ -31,14 +42,15 @@ export function datosDelGrafico(
   preset: number,
 ): ChartData<'line'> {
   const etiquetas = lecturas.map((l) => horaDeLectura(l.fecha));
+  const color = colorDelTema(grafico.colorToken);
   const datos: ChartData<'line'> = {
     labels: etiquetas,
     datasets: [
       {
         label: grafico.unidad ? `${grafico.titulo} (${grafico.unidad})` : grafico.titulo,
         data: lecturas.map((l) => l[grafico.campo]),
-        borderColor: grafico.color,
-        backgroundColor: grafico.color,
+        borderColor: color,
+        backgroundColor: color,
         pointRadius: 2,
         tension: 0.2,
       },
@@ -48,7 +60,7 @@ export function datosDelGrafico(
     datos.datasets.push({
       label: 'Preset (kg)',
       data: etiquetas.map(() => preset),
-      borderColor: '#94a3b8',
+      borderColor: colorDelTema('--gl-grafico-referencia'),
       borderDash: [6, 4],
       pointRadius: 0,
     });

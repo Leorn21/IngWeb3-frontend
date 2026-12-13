@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { ROLES_FRONT } from './auth.models';
+import { ROL_ADMIN, ROLES_FRONT } from './auth.models';
 import { AuthService } from './auth.service';
 
 /** Rutas privadas: sin sesión (o con un rol que no usa el front) se va al login. */
@@ -17,5 +17,12 @@ export const authGuard: CanActivateFn = (_route, state) => {
 export const invitadoGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.logueado() ? router.createUrlTree(['/ordenes']) : true;
+  return auth.logueado() ? router.createUrlTree(['/inicio']) : true;
+};
+
+/** Pantallas solo para el administrador (página Dev): un operador vuelve al inicio. */
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.tieneRol(ROL_ADMIN) ? true : router.createUrlTree(['/inicio']);
 };

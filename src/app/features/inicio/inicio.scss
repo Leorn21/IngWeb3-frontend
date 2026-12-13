@@ -1,0 +1,124 @@
+.encabezado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gl-espacio-m);
+  margin-bottom: var(--gl-espacio-l);
+
+  h1 {
+    font: var(--mat-sys-headline-small);
+    margin: 0;
+  }
+}
+
+.saludo {
+  margin: var(--gl-espacio-xs) 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.espacio {
+  flex: 1;
+}
+
+section {
+  margin-bottom: var(--gl-espacio-xl);
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}
+
+.total {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 400;
+}
+
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--gl-espacio-m);
+}
+
+mat-card {
+  overflow: hidden;
+}
+
+// Columnas fijas para que las tres filas queden alineadas; en pantallas chicas pasan a renglones
+.orden {
+  display: grid;
+  grid-template-columns: 130px 210px 110px 110px 1fr 24px 24px;
+  align-items: center;
+  gap: var(--gl-espacio-s) var(--gl-espacio-m);
+  padding: 14px 20px;
+  cursor: pointer;
+
+  & + .orden {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-high);
+    outline: none;
+  }
+
+  &.esqueleto {
+    cursor: default;
+  }
+}
+
+.numero,
+.dato {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.estado-orden {
+  justify-self: start;
+}
+
+// Con el menú lateral abierto las columnas no entran hasta ~1100 px de ancho
+@media (max-width: 1100px) {
+  .orden {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.etiqueta {
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.alarma {
+  grid-column: 6;
+  color: var(--mat-sys-error);
+}
+
+.flecha {
+  grid-column: 7;
+  margin-left: auto;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.vacio {
+  margin: 0;
+  padding: 20px;
+  color: var(--mat-sys-on-surface-variant);
+}

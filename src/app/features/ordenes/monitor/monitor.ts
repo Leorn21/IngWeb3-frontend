@@ -31,6 +31,7 @@ import { aDiaIso, deDiaIso } from '../../../shared/fechas';
 import { PaginadorEnCastellano } from '../../../shared/paginador-es';
 import { cambioEnMonitor } from '../../../shared/ordenes/tiempo-real';
 import { relojPorSegundo } from '../../../shared/reloj';
+import { Skeleton } from '../../../shared/skeleton/skeleton';
 
 const TAMANIO_POR_DEFECTO = 20;
 /** Espera después de la última tecla antes de buscar por número, para no pedir una página por dígito. */
@@ -64,6 +65,7 @@ const ESPERA_RECARGA_MS = 1000;
     MatSortModule,
     MatTableModule,
     MatTooltipModule,
+    Skeleton,
   ],
   providers: [
     { provide: MatPaginatorIntl, useClass: PaginadorEnCastellano },

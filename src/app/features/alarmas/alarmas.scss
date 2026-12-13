@@ -63,9 +63,19 @@ tr.pendiente .temperatura {
   color: var(--mat-sys-error);
 }
 
-.enlace-orden {
-  color: var(--gl-azul);
+.numero-orden {
   font-weight: 500;
+}
+
+// Toda la fila abre la orden, como en el monitor
+.fila {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-high);
+    outline: none;
+  }
 }
 
 // La observación puede ser larga: esta columna sí hace salto de línea
@@ -97,4 +107,11 @@ tr.pendiente .temperatura {
   padding: 24px;
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
+}
+
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--gl-espacio-xs) 0;
 }

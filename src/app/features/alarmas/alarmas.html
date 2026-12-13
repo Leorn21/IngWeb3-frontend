@@ -61,7 +61,7 @@
 </div>
 
 <div class="tabla">
-  @if (alarmas.isLoading()) {
+  @if (alarmas.isLoading() && alarmas.hasValue()) {
     <mat-progress-bar mode="indeterminate" />
   }
 
@@ -84,12 +84,7 @@
       <ng-container matColumnDef="numeroOrden">
         <th mat-header-cell *matHeaderCellDef>Orden</th>
         <td mat-cell *matCellDef="let a">
-          <a
-            class="enlace-orden"
-            [routerLink]="['/ordenes', a.numeroOrden]"
-            [attr.aria-label]="'Ver la orden ' + a.numeroOrden"
-            >{{ a.numeroOrden }}</a
-          >
+          <span class="numero-orden">{{ a.numeroOrden }}</span>
         </td>
       </ng-container>
 
@@ -142,7 +137,13 @@
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let a" class="acciones">
           @if (a.estado === 'PENDIENTE') {
-            <button mat-flat-button type="button" (click)="aceptar(a)">
+            <!-- stopPropagation: si no, el click también abre la orden desde la fila -->
+            <button
+              mat-flat-button
+              type="button"
+              (click)="$event.stopPropagation(); aceptar(a)"
+              (keydown.enter)="$event.stopPropagation()"
+            >
               <mat-icon>check</mat-icon>
               Aceptar
             </button>
@@ -154,12 +155,22 @@
       <tr
         mat-row
         *matRowDef="let a; columns: columnas"
+        class="fila"
         [class.pendiente]="a.estado === 'PENDIENTE'"
+        tabindex="0"
+        [attr.aria-label]="'Ver la orden ' + a.numeroOrden"
+        (click)="abrirOrden(a.numeroOrden)"
+        (keydown.enter)="abrirOrden(a.numeroOrden)"
       ></tr>
       <tr class="mat-mdc-row" *matNoDataRow>
         <td class="mat-mdc-cell sin-datos" [attr.colspan]="columnas.length">
           @if (alarmas.isLoading()) {
-            Cargando…
+            <!-- Skeleton solo en la primera carga; en las recargas quedan los datos y la barra de progreso -->
+            <div class="esqueleto" aria-busy="true" aria-label="Cargando las alarmas">
+              @for (fila of [1, 2, 3, 4, 5, 6]; track fila) {
+                <app-skeleton alto="28px" />
+              }
+            </div>
           } @else if (alarmas.error()) {
             No se pudieron cargar las alarmas. Probá con Actualizar.
           } @else {

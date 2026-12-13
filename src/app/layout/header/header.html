@@ -1,5 +1,16 @@
 <mat-toolbar class="header">
-  <a class="marca" routerLink="/ordenes">
+  @if (botonMenu()) {
+    <button
+      mat-icon-button
+      type="button"
+      class="boton-menu"
+      (click)="alternarMenu.emit()"
+      aria-label="Abrir o cerrar el menú"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+  <a class="marca" routerLink="/inicio">
     <img src="gaslogix-icono.svg" alt="" width="36" height="36" />
     <span class="nombre">Gas<span class="acento">Logix</span></span>
   </a>
@@ -7,6 +18,17 @@
   <span class="espacio"></span>
 
   @if (auth.logueado()) {
+    @if (simulacionVisible()) {
+      <a
+        class="simulacion"
+        routerLink="/dev"
+        [matTooltip]="'Simulación activa (página Dev): ' + textoSimulacion()"
+        [attr.aria-label]="'Simulación activa: ' + textoSimulacion()"
+      >
+        <mat-icon aria-hidden="true">science</mat-icon>
+        <span class="texto-simulacion">Simulación</span>
+      </a>
+    }
     <span
       class="conexion"
       [class.en-vivo]="tiempoReal.conectado()"

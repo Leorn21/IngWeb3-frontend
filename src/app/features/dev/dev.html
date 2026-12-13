@@ -1,0 +1,79 @@
+<div class="encabezado">
+  <div>
+    <h1>Dev</h1>
+    <p class="bajada">
+      Simulá una red lenta o un servidor caído para ver cómo responde la interfaz. Vale solo en este
+      navegador y para el administrador: el backend no se entera y no afecta a otros usuarios.
+    </p>
+  </div>
+  <span class="espacio"></span>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="simulacion.desactivar()"
+    [disabled]="!simulacion.activa()"
+  >
+    <mat-icon>restart_alt</mat-icon>
+    Desactivar todo
+  </button>
+</div>
+
+<div class="tarjetas">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">hourglass_top</mat-icon>
+      <mat-card-title>Demora de los pedidos</mat-card-title>
+      <mat-card-subtitle>Para ver el skeleton loading</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>
+        Cada pedido a la API espera este tiempo antes de salir. Mientras tanto, las pantallas
+        muestran el skeleton con la forma de lo que va a aparecer.
+      </p>
+      <mat-button-toggle-group
+        [value]="simulacion.demoraMs()"
+        (change)="simulacion.cambiarDemora($event.value)"
+        aria-label="Demora de los pedidos"
+        hideSingleSelectionIndicator
+      >
+        @for (ms of demoras; track ms) {
+          <mat-button-toggle [value]="ms">{{ texto(ms) }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">cloud_off</mat-icon>
+      <mat-card-title>Error del servidor</mat-card-title>
+      <mat-card-subtitle>Para ver los mensajes de error</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>
+        Los pedidos responden 500 sin llegar al backend: aparecen el aviso rojo y el mensaje de cada
+        pantalla («No se pudieron cargar…»). El login no se ve afectado.
+      </p>
+      <mat-slide-toggle
+        [checked]="simulacion.error()"
+        (change)="simulacion.cambiarError($event.checked)"
+      >
+        Simular error del servidor
+      </mat-slide-toggle>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<section class="probar">
+  <h2>Probalo en</h2>
+  <nav class="enlaces" aria-label="Pantallas para probar">
+    <a mat-stroked-button routerLink="/inicio"><mat-icon>home</mat-icon>Inicio</a>
+    <a mat-stroked-button routerLink="/ordenes"><mat-icon>local_shipping</mat-icon>Órdenes</a>
+    <a mat-stroked-button routerLink="/alarmas"><mat-icon>notifications</mat-icon>Alarmas</a>
+  </nav>
+  <p class="nota">
+    Mientras haya algo activado, el header muestra el aviso «Simulación». El skeleton aparece en la
+    primera carga de cada pantalla; las recargas en vivo mantienen los datos y muestran una barra
+    arriba.
+  </p>
+</section>

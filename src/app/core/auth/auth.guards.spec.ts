@@ -6,7 +6,8 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { authGuard, invitadoGuard } from './auth.guards';
+import { adminGuard, authGuard, invitadoGuard } from './auth.guards';
+import { ROL_ADMIN } from './auth.models';
 import { AuthService } from './auth.service';
 
 describe('Guards de autenticación', () => {
@@ -38,6 +39,17 @@ describe('Guards de autenticación', () => {
   it('invitadoGuard saca del login a quien ya tiene sesión', () => {
     auth.logueado.mockReturnValue(true);
     const resultado = correr(invitadoGuard) as UrlTree;
-    expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/ordenes');
+    expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/inicio');
+  });
+
+  it('adminGuard deja pasar al administrador', () => {
+    auth.tieneRol.mockImplementation((rol: string) => rol === ROL_ADMIN);
+    expect(correr(adminGuard, '/dev')).toBe(true);
+  });
+
+  it('adminGuard manda al inicio a un operador', () => {
+    auth.tieneRol.mockReturnValue(false);
+    const resultado = correr(adminGuard, '/dev') as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/inicio');
   });
 });
