@@ -1,0 +1,86 @@
+# Producción de GasLogix en la VM: front (nginx con el build de Angular) + backend + MySQL + Adminer.
+# Lo levanta ./deploy.sh. Ningún servicio publica puertos: el HTTPS lo pone el nginx de ~/infra_iw3 (443),
+# que manda gaslogix.duckdns.org a gaslogix-front por la red de Docker de esa infra.
+name: gaslogix-prod
+
+services:
+  gaslogix-front:
+    build: .
+    image: gaslogix-front:prod
+    container_name: gaslogix-front
+    restart: always
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      - ./infra-prod/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra-prod/nginx/includes:/etc/nginx/includes:ro
+    networks:
+      - default
+      # Solo el front está en la red de la infra: el backend y la base quedan sin acceso desde afuera
+      - infra
+    depends_on:
+      - gaslogix-backend
+      - gaslogix-adminer
+
+  gaslogix-backend:
+    # La genera deploy.sh desde el repo del backend
+    image: gaslogix-backend:prod
+    container_name: gaslogix-backend
+    restart: always
+    environment:
+      DB_HOST: gaslogix-mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env.prod}
+      # Sin detalle técnico en los errores
+      DEV_INFO_ENABLED: "false"
+      ALARMA_TEMPERATURA_UMBRAL: ${ALARMA_TEMPERATURA_UMBRAL:-50}
+      ALARMA_MAIL_DESTINATARIOS: ${ALARMA_MAIL_DESTINATARIOS:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      # La VM tiene poca memoria y la comparte con la infra de la materia
+      JAVA_TOOL_OPTIONS: -Xmx512m
+      TZ: America/Argentina/Buenos_Aires
+    depends_on:
+      gaslogix-mysql:
+        condition: service_healthy
+
+  gaslogix-mysql:
+    image: mysql:8.4
+    container_name: gaslogix-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en .env.prod}
+      MYSQL_DATABASE: gaslogix
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASS:?Falta DB_PASS en .env.prod}
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      - mysql-gaslogix-data:/var/lib/mysql
+      # schema.sql y data.sql del backend, copiados por deploy.sh. Solo corren con la base vacía.
+      - ./infra-prod/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  gaslogix-adminer:
+    image: adminer:latest
+    container_name: gaslogix-adminer
+    restart: always
+    environment:
+      ADMINER_DEFAULT_SERVER: gaslogix-mysql
+    depends_on:
+      - gaslogix-mysql
+
+networks:
+  infra:
+    external: true
+    name: ${RED_INFRA:-infra_iw3_default}
+
+volumes:
+  mysql-gaslogix-data:
