@@ -17,3 +17,14 @@ export function maximoDecimales(cantidad: number): ValidatorFn {
     return partes.length > 1 && partes[1].length > cantidad ? { decimales: cantidad } : null;
   };
 }
+
+/**
+ * Validación cruzada de un grupo: al menos uno de los dos campos tiene que tener texto (por ejemplo, el camión
+ * necesita código externo o patente). Error en el grupo: { alMenosUno: [campoA, campoB] }.
+ */
+export function alMenosUno(campoA: string, campoB: string): ValidatorFn {
+  return (grupo: AbstractControl): ValidationErrors | null => {
+    const conTexto = (campo: string) => String(grupo.get(campo)?.value ?? '').trim() !== '';
+    return conTexto(campoA) || conTexto(campoB) ? null : { alMenosUno: [campoA, campoB] };
+  };
+}

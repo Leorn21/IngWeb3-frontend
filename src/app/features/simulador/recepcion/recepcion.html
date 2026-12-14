@@ -1,0 +1,179 @@
+<form [formGroup]="form" (ngSubmit)="confirmar()" novalidate>
+  <div class="barra">
+    <p class="ayuda">Lo que manda SAP: la orden con su camión, chofer, cliente y producto.</p>
+    <button mat-stroked-button type="button" (click)="cargarEjemplo()" [disabled]="enviando()">
+      <mat-icon>auto_fix_high</mat-icon>
+      Datos de ejemplo
+    </button>
+  </div>
+
+  @if (errorGeneral(); as e) {
+    <p class="error-general" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      {{ e }}
+    </p>
+  }
+
+  <fieldset>
+    <legend>Orden</legend>
+    <div class="fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Número de orden</mat-label>
+        <input matInput type="number" formControlName="numeroOrden" required />
+        @let numero = form.controls.numeroOrden;
+        @if (numero.hasError('required')) {
+          <mat-error>Ingresá el número</mat-error>
+        } @else if (numero.hasError('min') || numero.hasError('pattern')) {
+          <mat-error>Tiene que ser un entero mayor a 0</mat-error>
+        } @else if (numero.hasError('servidor')) {
+          <mat-error>{{ numero.getError('servidor') }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Carga prevista</mat-label>
+        <input matInput type="datetime-local" formControlName="fechaCargaPrevista" required />
+        <mat-error>Ingresá la fecha y la hora</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Preset</mat-label>
+        <input matInput type="number" formControlName="preset" min="1" required />
+        <span matTextSuffix>kg</span>
+        <mat-error>Ingresá los kg a cargar (mayor a 0)</mat-error>
+      </mat-form-field>
+    </div>
+  </fieldset>
+
+  <fieldset formGroupName="camion">
+    <legend>Camión</legend>
+    <div class="fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Código externo</mat-label>
+        <input matInput formControlName="codigoExterno" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Patente</mat-label>
+        <input matInput formControlName="patente" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción (opcional)</mat-label>
+        <input matInput formControlName="descripcion" />
+      </mat-form-field>
+    </div>
+    @if (form.controls.camion.hasError('alMenosUno') && form.controls.camion.touched) {
+      <p class="error-grupo">El camión necesita código externo o patente.</p>
+    }
+
+    <div class="cisternas" formArrayName="cisternas">
+      @for (cisterna of cisternas.controls; track cisterna; let i = $index) {
+        <div class="cisterna" [formGroupName]="i">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" required />
+            <mat-error>Ingresá el nombre</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Capacidad</mat-label>
+            <input matInput type="number" formControlName="capacidadLitros" min="1" required />
+            <span matTextSuffix>L</span>
+            <mat-error>Mayor a 0</mat-error>
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="quitarCisterna(i)"
+            [disabled]="cisternas.length === 1"
+            matTooltip="Quitar cisterna"
+            [attr.aria-label]="'Quitar la cisterna ' + (i + 1)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        mat-button
+        type="button"
+        (click)="agregarCisterna()"
+        [disabled]="cisternas.length >= maximoCisternas"
+      >
+        <mat-icon>add</mat-icon>
+        Agregar cisterna
+      </button>
+    </div>
+  </fieldset>
+
+  <fieldset formGroupName="chofer">
+    <legend>Chofer</legend>
+    <div class="fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Código externo</mat-label>
+        <input matInput formControlName="codigoExterno" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" required />
+        <mat-error>Ingresá el nombre</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput formControlName="apellido" required />
+        <mat-error>Ingresá el apellido</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Documento</mat-label>
+        <input matInput formControlName="documento" />
+      </mat-form-field>
+    </div>
+    @if (form.controls.chofer.hasError('alMenosUno') && form.controls.chofer.touched) {
+      <p class="error-grupo">El chofer necesita código externo o documento.</p>
+    }
+  </fieldset>
+
+  <div class="dos-columnas">
+    <fieldset formGroupName="cliente">
+      <legend>Cliente</legend>
+      <mat-form-field appearance="outline">
+        <mat-label>Código externo</mat-label>
+        <input matInput formControlName="codigoExterno" required />
+        <mat-error>Ingresá el código</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Razón social</mat-label>
+        <input matInput formControlName="razonSocial" required />
+        <mat-error>Ingresá la razón social</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Contacto (opcional)</mat-label>
+        <input matInput formControlName="contacto" />
+      </mat-form-field>
+    </fieldset>
+
+    <fieldset formGroupName="producto">
+      <legend>Producto</legend>
+      <mat-form-field appearance="outline">
+        <mat-label>Código externo</mat-label>
+        <input matInput formControlName="codigoExterno" required />
+        <mat-error>Ingresá el código</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" required />
+        <mat-error>Ingresá el nombre</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción (opcional)</mat-label>
+        <input matInput formControlName="descripcion" />
+      </mat-form-field>
+    </fieldset>
+  </div>
+
+  <div class="acciones">
+    <button mat-flat-button type="submit" [disabled]="enviando()">
+      @if (enviando()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" />
+      } @else {
+        <mat-icon>send</mat-icon>
+      }
+      {{ enviando() ? 'Enviando…' : 'Enviar la orden' }}
+    </button>
+  </div>
+</form>
