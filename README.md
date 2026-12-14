@@ -170,7 +170,8 @@ docker logs -f gaslogix-backend                                      # logs del 
         ├── core/
         │   ├── alarmas/      contador de alarmas pendientes del header, aviso de alarma nueva y su sonido
         │                     (con notificación del sistema si la pestaña está en segundo plano)
-        │   ├── api/          servicios HTTP y modelos de la API (órdenes, alarmas y configuración de la alarma)
+        │   ├── api/          servicios HTTP y modelos de la API (órdenes, alarmas, configuración de la alarma y
+        │   │                 pasos del circuito para el simulador)
         │   ├── auth/         AuthService (login, sesión, roles), guards (sesión, invitado, admin)
         │   ├── dev/          simulación de la página Dev: demora y error de los pedidos (solo ADMIN)
         │   ├── http/         interceptores (token y 401, avisos de error), mensajes de error
@@ -178,7 +179,8 @@ docker logs -f gaslogix-backend                                      # logs del 
         │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes y alarmas en vivo
         │                     (/topic/ordenes y /topic/alarmas)
         ├── layout/           header (conexión en vivo, alarmas pendientes, usuario, rol, logout) y
-        │                     menú lateral (Inicio, Órdenes, Alarmas, Configuración y Dev para el admin)
+        │                     menú lateral (Inicio, Órdenes, Alarmas, Configuración, y Simulador y Dev
+        │                     para el admin)
         ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj,
         │                     qué hacer con cada orden que llega en vivo (monitor y detalle), textos y filtros de alarmas,
         │                     skeleton (carga), tarjeta de métrica, colores del tema para los gráficos,
@@ -187,6 +189,7 @@ docker logs -f gaslogix-backend                                      # logs del 
                               últimas órdenes), ordenes (monitor y detalle),
                               alarmas (listado y diálogo de aceptación), dev (simulación, solo ADMIN),
                               configuracion-alarma (umbral y destinatarios; edita solo ADMIN),
+                              simulador (recorrido completo de una orden con la API real, solo ADMIN),
                               no-encontrada (página 404)
 ```
 

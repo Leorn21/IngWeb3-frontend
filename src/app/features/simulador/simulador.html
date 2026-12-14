@@ -1,0 +1,316 @@
+<div class="encabezado">
+  <h1>Simulador del recorrido</h1>
+  <p class="bajada">
+    Hacé de SAP, de la balanza y del sistema de carga para llevar una orden por los cinco puntos del
+    circuito, de la recepción a la conciliación.
+  </p>
+</div>
+
+<p class="aviso-real" role="note">
+  <mat-icon aria-hidden="true">warning</mat-icon>
+  <span>
+    <strong>Usa la API real.</strong> Crea órdenes en la base que ven todos los usuarios (monitor e
+    inicio), y una temperatura por encima del umbral dispara una alarma real, con su mail.
+  </span>
+</p>
+
+<mat-stepper orientation="vertical" linear>
+  <!-- 1 · SAP -->
+  <mat-step [completed]="numeroOrden() !== null" [editable]="false">
+    <ng-template matStepLabel>
+      Recepción de la orden (SAP)
+      @if (numeroOrden(); as n) {
+        <span class="resultado">· orden {{ n }}, estado 1</span>
+      }
+    </ng-template>
+    <app-recepcion
+      [enviando]="enviando()"
+      [error]="numeroOrden() === null ? error() : null"
+      (enviar)="recibirOrden($event)"
+    />
+  </mat-step>
+
+  <!-- 2 · Balanza: tara -->
+  <mat-step [completed]="pesaje() !== null" [editable]="false">
+    <ng-template matStepLabel>
+      Pesaje inicial (balanza)
+      @if (pesaje(); as p) {
+        <span class="resultado">· tara {{ p.tara | number: '1.0-0' }} kg, estado 2</span>
+      }
+    </ng-template>
+    <form class="paso" [formGroup]="formPesaje" (ngSubmit)="registrarTara()" novalidate>
+      <p class="ayuda">
+        El camión vacío llega a la balanza. Al registrar la tara, el sistema genera la contraseña de
+        activación de 5 dígitos.
+      </p>
+      <mat-form-field appearance="outline">
+        <mat-label>Tara</mat-label>
+        <input matInput type="number" formControlName="tara" min="1" required />
+        <span matTextSuffix>kg</span>
+        <mat-error>Ingresá la tara (mayor a 0)</mat-error>
+      </mat-form-field>
+      @if (error(); as e) {
+        <p class="error-paso" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ e }}</p>
+      }
+      <div class="acciones">
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          <mat-icon>scale</mat-icon>
+          Registrar la tara
+        </button>
+      </div>
+    </form>
+  </mat-step>
+
+  <!-- 3.a · Sistema de carga: contraseña -->
+  <mat-step [completed]="presetValidado() !== null" [editable]="false">
+    <ng-template matStepLabel>
+      Contraseña de activación (sistema de carga)
+      @if (presetValidado(); as p) {
+        <span class="resultado">· preset {{ p | number: '1.0-0' }} kg</span>
+      }
+    </ng-template>
+    <form class="paso" [formGroup]="formPassword" (ngSubmit)="validarPassword()" novalidate>
+      @if (pesaje(); as p) {
+        <p class="contrasena">
+          Contraseña generada: <strong>{{ p.passwordActivacion }}</strong>
+        </p>
+      }
+      <p class="ayuda">
+        El chofer la ingresa en el sistema de carga. Si es correcta, el sistema recibe el preset y
+        la bomba puede arrancar.
+      </p>
+      <div class="en-linea">
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput type="number" formControlName="password" required />
+          <mat-error>Tiene que tener 5 dígitos</mat-error>
+        </mat-form-field>
+        <button mat-button type="button" (click)="usarPasswordGenerada()" [disabled]="enviando()">
+          Usar la generada
+        </button>
+      </div>
+      @if (error(); as e) {
+        <p class="error-paso" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ e }}</p>
+      }
+      <div class="acciones">
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          <mat-icon>key</mat-icon>
+          Validar
+        </button>
+      </div>
+    </form>
+  </mat-step>
+
+  <!-- 3.b · Caudalímetro: lecturas -->
+  <mat-step [completed]="lecturas().length > 0 && !automatico()" [editable]="false">
+    <ng-template matStepLabel>
+      Carga (caudalímetro)
+      @if (lecturas().length && cierre()) {
+        <span class="resultado">· {{ masaCargada() | number: '1.0-0' }} kg cargados</span>
+      }
+    </ng-template>
+    <div class="paso">
+      <p class="ayuda">
+        Cada lectura actualiza los últimos valores de la orden; además se guarda en el detalle según
+        la frecuencia de almacenamiento. Mirá el monitor o el detalle de la orden mientras carga.
+      </p>
+      <form class="lectura" [formGroup]="formLectura" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Caudal</mat-label>
+          <input matInput type="number" formControlName="caudal" min="1" required />
+          <span matTextSuffix>kg/h</span>
+          <mat-error>Mayor a 0</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Densidad</mat-label>
+          <input matInput type="number" formControlName="densidad" step="0.01" required />
+          <mat-error>Ingresá la densidad</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Temperatura</mat-label>
+          <input matInput type="number" formControlName="temperatura" step="0.5" required />
+          <span matTextSuffix>°C</span>
+          @if (umbral() !== null) {
+            <mat-hint>Alarma: más de {{ umbral() }} °C</mat-hint>
+          }
+          <mat-error>Ingresá la temperatura</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Masa por lectura</mat-label>
+          <input matInput type="number" formControlName="kgPorLectura" min="1" required />
+          <span matTextSuffix>kg</span>
+          <mat-error>Mayor a 0</mat-error>
+        </mat-form-field>
+      </form>
+
+      <div class="progreso">
+        <mat-progress-bar mode="determinate" [value]="porcentajeCarga()" />
+        <span>
+          {{ masaCargada() | number: '1.0-0' }} de {{ presetValidado() ?? 0 | number: '1.0-0' }} kg
+          · {{ lecturas().length }} lecturas ({{ guardadasEnDetalle() }} guardadas en el detalle)
+        </span>
+      </div>
+      @if (presetAlcanzado()) {
+        <p class="listo" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          Se alcanzó el preset: el sistema de carga corta la bomba.
+        </p>
+      }
+      @if (error(); as e) {
+        <p class="error-paso" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ e }}</p>
+      }
+
+      <div class="acciones">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="temperaturaAlta()"
+          [disabled]="umbral() === null || automatico()"
+        >
+          <mat-icon>device_thermostat</mat-icon>
+          Temperatura alta
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="enviarLectura()"
+          [disabled]="enviando() || automatico() || presetAlcanzado()"
+        >
+          <mat-icon>send</mat-icon>
+          Una lectura
+        </button>
+        @if (automatico()) {
+          <button mat-flat-button type="button" (click)="detenerAutomatico()">
+            <mat-icon>stop</mat-icon>
+            Detener
+          </button>
+        } @else {
+          <button
+            mat-flat-button
+            type="button"
+            (click)="iniciarAutomatico()"
+            [disabled]="enviando() || presetAlcanzado()"
+          >
+            <mat-icon>play_arrow</mat-icon>
+            Carga automática (1 por segundo)
+          </button>
+        }
+        <button
+          mat-button
+          type="button"
+          (click)="irAlCierre()"
+          [disabled]="lecturas().length === 0 || enviando()"
+        >
+          Continuar
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      @if (lecturasVisibles().length) {
+        <table class="ultimas" aria-label="Últimas lecturas enviadas">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Masa (kg)</th>
+              <th>Temp. (°C)</th>
+              <th>Caudal (kg/h)</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of lecturasVisibles(); track l.fechaUltimoDato + l.masaAcumulada) {
+              <tr>
+                <td>{{ l.fechaUltimoDato | date: 'HH:mm:ss' }}</td>
+                <td>{{ l.masaAcumulada | number: '1.0-2' }}</td>
+                <td [class.caliente]="umbral() !== null && l.temperatura > umbral()!">
+                  {{ l.temperatura | number: '1.1-1' }}
+                </td>
+                <td>{{ l.caudal | number: '1.0-0' }}</td>
+                <td>{{ l.guardadoEnDetalle ? 'Guardada' : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </mat-step>
+
+  <!-- 4 · Cierre -->
+  <mat-step [completed]="cierre() !== null" [editable]="false">
+    <ng-template matStepLabel>
+      Cierre de la orden
+      @if (cierre(); as c) {
+        <span class="resultado">· {{ textoEstado(c.estado) }}</span>
+      }
+    </ng-template>
+    <div class="paso">
+      <p class="ayuda">
+        Termina la carga: la orden pasa a estado 3 y no acepta más lecturas del caudalímetro.
+      </p>
+      @if (error(); as e) {
+        <p class="error-paso" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ e }}</p>
+      }
+      <div class="acciones">
+        <button mat-flat-button type="button" (click)="cerrar()" [disabled]="enviando()">
+          <mat-icon>lock</mat-icon>
+          Cerrar la orden
+        </button>
+      </div>
+    </div>
+  </mat-step>
+
+  <!-- 5 · Balanza: pesaje final -->
+  <mat-step [completed]="conciliacion() !== null" [editable]="false">
+    <ng-template matStepLabel>
+      Pesaje final y conciliación (balanza)
+      @if (conciliacion()) {
+        <span class="resultado">· estado 4</span>
+      }
+    </ng-template>
+    <form class="paso" [formGroup]="formPesajeFinal" (ngSubmit)="registrarPesajeFinal()" novalidate>
+      <p class="ayuda">
+        El camión cargado vuelve a la balanza. El valor sugerido es la tara más lo cargado, más 100
+        kg de diferencia.
+      </p>
+      <mat-form-field appearance="outline">
+        <mat-label>Pesaje final</mat-label>
+        <input matInput type="number" formControlName="pesajeFinal" min="1" required />
+        <span matTextSuffix>kg</span>
+        <mat-error>Ingresá el pesaje final (mayor a 0)</mat-error>
+      </mat-form-field>
+      @if (error(); as e) {
+        <p class="error-paso" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ e }}</p>
+      }
+      <div class="acciones">
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          <mat-icon>scale</mat-icon>
+          Registrar y conciliar
+        </button>
+      </div>
+    </form>
+  </mat-step>
+
+  <!-- Fin -->
+  <mat-step [editable]="false">
+    <ng-template matStepLabel>Listo</ng-template>
+    @if (conciliacion() && numeroOrden(); as n) {
+      <div class="paso">
+        <p class="listo" role="status">
+          <mat-icon aria-hidden="true">task_alt</mat-icon>
+          La orden {{ n }} recorrió los cinco puntos y quedó finalizada.
+        </p>
+        <app-conciliacion [numeroOrden]="n" />
+        <div class="acciones">
+          <a mat-stroked-button [routerLink]="['/ordenes', n]">
+            <mat-icon>open_in_new</mat-icon>
+            Ver la orden
+          </a>
+          <button mat-flat-button type="button" (click)="nuevoRecorrido()">
+            <mat-icon>restart_alt</mat-icon>
+            Otro recorrido
+          </button>
+        </div>
+      </div>
+    }
+  </mat-step>
+</mat-stepper>

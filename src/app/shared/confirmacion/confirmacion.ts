@@ -45,14 +45,21 @@ export function confirmar(dialog: MatDialog, datos: DatosConfirmacion): Observab
     .pipe(map((resultado) => resultado === true));
 }
 
-/** Pregunta del guard de cambios sin guardar. Recibe el injector porque se llama fuera de un componente. */
-export function confirmarSalidaSinGuardar(injector: Injector): Promise<boolean> {
+/**
+ * Pregunta del guard de cambios sin guardar. Recibe el injector porque se llama fuera de un componente. Una
+ * pantalla puede cambiar los textos con `aviso`.
+ */
+export function confirmarSalidaSinGuardar(
+  injector: Injector,
+  aviso?: DatosConfirmacion,
+): Promise<boolean> {
   return firstValueFrom(
     confirmar(injector.get(MatDialog), {
       titulo: 'Hay cambios sin guardar',
       mensaje: 'Si salís ahora se pierden los cambios que hiciste en esta pantalla.',
       confirmar: 'Salir sin guardar',
       cancelar: 'Seguir editando',
+      ...aviso,
     }),
   );
 }

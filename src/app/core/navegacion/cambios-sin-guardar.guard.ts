@@ -1,10 +1,13 @@
 import { inject, Injector } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
+import type { DatosConfirmacion } from '../../shared/confirmacion/confirmacion';
 import { AuthService } from '../auth/auth.service';
 
 /** Pantalla con un formulario que puede tener cambios sin guardar. */
 export interface ConCambiosSinGuardar {
   hayCambiosSinGuardar(): boolean;
+  /** Textos propios del aviso; si no están, se usa el genérico de cambios sin guardar. */
+  avisoAlSalir?(): DatosConfirmacion;
 }
 
 /**
@@ -19,6 +22,6 @@ export const cambiosSinGuardarGuard: CanDeactivateFn<ConCambiosSinGuardar> = (pa
   }
   const injector = inject(Injector);
   return import('../../shared/confirmacion/confirmacion').then((m) =>
-    m.confirmarSalidaSinGuardar(injector),
+    m.confirmarSalidaSinGuardar(injector, pantalla.avisoAlSalir?.()),
   );
 };

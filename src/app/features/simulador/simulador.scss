@@ -1,0 +1,138 @@
+.encabezado {
+  margin-bottom: var(--gl-espacio-m);
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.bajada,
+.ayuda {
+  margin: var(--gl-espacio-xs) 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.aviso-real {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gl-espacio-s);
+  margin: 0 0 var(--gl-espacio-m);
+  padding: var(--gl-espacio-s) var(--gl-espacio-m);
+  border-radius: var(--gl-radio-chip);
+  background: var(--gl-estado-1-fondo);
+  color: var(--gl-estado-1-texto);
+}
+
+mat-stepper {
+  border-radius: var(--gl-radio-tarjeta);
+}
+
+.resultado {
+  margin-left: var(--gl-espacio-xs);
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: normal;
+}
+
+.paso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gl-espacio-s);
+  padding-top: var(--gl-espacio-xs);
+}
+
+.en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gl-espacio-s);
+
+  button {
+    margin-top: var(--gl-espacio-s);
+  }
+}
+
+.contrasena {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+
+  strong {
+    padding: 2px 10px;
+    border-radius: var(--gl-radio-chip);
+    background: var(--mat-sys-surface-container-high);
+    font-family: monospace;
+    font-size: 1.3em;
+    letter-spacing: 0.15em;
+  }
+}
+
+.lectura {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  column-gap: var(--gl-espacio-s);
+  width: 100%;
+}
+
+.progreso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gl-espacio-xs);
+  width: 100%;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gl-espacio-s);
+}
+
+.listo,
+.error-paso {
+  display: flex;
+  align-items: center;
+  gap: var(--gl-espacio-s);
+  margin: 0;
+  padding: var(--gl-espacio-s) var(--gl-espacio-m);
+  border-radius: var(--gl-radio-chip);
+}
+
+.listo {
+  background: var(--gl-exito-fondo);
+  color: var(--gl-exito-texto);
+}
+
+.error-paso {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.ultimas {
+  border-collapse: collapse;
+  font: var(--mat-sys-body-small);
+
+  th,
+  td {
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    text-align: right;
+  }
+
+  th:first-child,
+  td:first-child,
+  th:last-child,
+  td:last-child {
+    text-align: left;
+  }
+
+  .caliente {
+    color: var(--mat-sys-error);
+    font-weight: 600;
+  }
+}
+
+app-conciliacion {
+  width: 100%;
+}

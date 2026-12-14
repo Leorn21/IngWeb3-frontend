@@ -44,6 +44,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'simulador',
+        title: 'Simulador del recorrido · GasLogix',
+        canActivate: [adminGuard],
+        canDeactivate: [cambiosSinGuardarGuard],
+        loadComponent: () => import('./features/simulador/simulador').then((m) => m.Simulador),
+      },
+      {
         path: 'dev',
         title: 'Dev · GasLogix',
         canActivate: [adminGuard],
