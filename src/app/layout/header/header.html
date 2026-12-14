@@ -42,6 +42,23 @@
       <span class="punto" aria-hidden="true"></span>
       {{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}
     </span>
+    <button
+      mat-icon-button
+      type="button"
+      class="sonido"
+      (click)="avisoSonoro.alternarSonido()"
+      [attr.aria-pressed]="avisoSonoro.sonidoActivo()"
+      [matTooltip]="
+        avisoSonoro.sonidoActivo()
+          ? 'Sonido de alarmas activado: tocá para silenciar'
+          : 'Sonido de alarmas silenciado: tocá para activar'
+      "
+      [attr.aria-label]="
+        avisoSonoro.sonidoActivo() ? 'Silenciar las alarmas' : 'Activar el sonido de las alarmas'
+      "
+    >
+      <mat-icon>{{ avisoSonoro.sonidoActivo() ? 'volume_up' : 'volume_off' }}</mat-icon>
+    </button>
     <a
       mat-icon-button
       class="alarmas"

@@ -97,8 +97,14 @@
 }
 
 .salir,
-.boton-menu {
+.boton-menu,
+.sonido {
   color: var(--gl-header-texto);
+}
+
+// Silenciado: el ícono queda apagado para que se note
+.sonido[aria-pressed='false'] {
+  color: var(--gl-header-texto-suave);
 }
 
 // Aviso de simulación activa (página Dev)

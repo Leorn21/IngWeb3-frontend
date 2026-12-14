@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AvisoSonoroService } from '../../core/alarmas/aviso-sonoro.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { mensajeDeError } from '../../core/http/api-error';
 
@@ -30,6 +31,7 @@ import { mensajeDeError } from '../../core/http/api-error';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly avisoSonoro = inject(AvisoSonoroService);
 
   /** Query params: ?motivo=expirada (sesión vencida) y ?volver=/ruta (a dónde ir después). */
   readonly motivo = input<string>();
@@ -55,6 +57,8 @@ export class Login {
     this.error.set(null);
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
+        // El click de "Ingresar" habilita el pedido de permiso para las notificaciones de alarma
+        this.avisoSonoro.pedirPermisoNotificaciones();
         const destino = this.volver()?.startsWith('/') ? this.volver()! : '/inicio';
         this.router.navigateByUrl(destino);
       },

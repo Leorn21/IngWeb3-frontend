@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AlarmasService } from '../api/alarmas.service';
 import { AuthService } from '../auth/auth.service';
 import { TiempoRealService } from '../websocket/tiempo-real.service';
+import { AvisoSonoroService } from './aviso-sonoro.service';
 import { textoAvisoAlarma } from '../../shared/alarmas/alarmas';
 
 /** El aviso de alarma nueva queda 10 s (o hasta que se cierre o se toque "Ver"). */
@@ -23,6 +24,7 @@ export class AlarmasPendientesService {
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
   private readonly tiempoReal = inject(TiempoRealService);
+  private readonly avisoSonoro = inject(AvisoSonoroService);
 
   private readonly total = signal<number | null>(null);
   /** Alarmas pendientes; null hasta saberlo (o sin sesión). */
@@ -56,6 +58,7 @@ export class AlarmasPendientesService {
   }
 
   private avisar(texto: string): void {
+    this.avisoSonoro.avisar('GasLogix · Alarma de temperatura', texto);
     this.snackBar
       .open(texto, 'Ver', { duration: DURACION_AVISO_MS, panelClass: 'snack-alarma' })
       .onAction()
