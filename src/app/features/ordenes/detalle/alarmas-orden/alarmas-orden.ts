@@ -7,6 +7,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { filter } from 'rxjs';
 import { Alarma } from '../../../../core/api/alarmas.models';
 import { AlarmasService } from '../../../../core/api/alarmas.service';
@@ -32,6 +33,7 @@ const MAXIMO_ALARMAS = 100;
     MatCardModule,
     MatIconModule,
     MatProgressBarModule,
+    Skeleton,
   ],
   templateUrl: './alarmas-orden.html',
   styleUrl: './alarmas-orden.scss',

@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  border-radius: var(--gl-espacio-xs);
+  // Franja más clara que recorre el bloque de izquierda a derecha
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 55%) 50%, transparent 100%)
+    var(--mat-sys-surface-container-highest);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: brillo 1.4s ease-in-out infinite;
+}
+
+:host(.redondo) {
+  border-radius: 50%;
+}
+
+@keyframes brillo {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+// Accesibilidad: sin animación para quien la desactivó en el sistema
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

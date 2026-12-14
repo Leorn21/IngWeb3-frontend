@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, invitadoGuard } from './core/auth/auth.guards';
+import { adminGuard, authGuard, invitadoGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -12,7 +12,12 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'ordenes' },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      {
+        path: 'inicio',
+        title: 'Inicio · GasLogix',
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
       {
         path: 'ordenes',
         title: 'Órdenes · GasLogix',
@@ -27,6 +32,12 @@ export const routes: Routes = [
         path: 'alarmas',
         title: 'Alarmas · GasLogix',
         loadComponent: () => import('./features/alarmas/alarmas').then((m) => m.Alarmas),
+      },
+      {
+        path: 'dev',
+        title: 'Dev · GasLogix',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/dev/dev').then((m) => m.Dev),
       },
     ],
   },

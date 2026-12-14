@@ -85,7 +85,7 @@
 </div>
 
 <div class="tabla">
-  @if (ordenes.isLoading()) {
+  @if (ordenes.isLoading() && ordenes.hasValue()) {
     <mat-progress-bar mode="indeterminate" />
   }
 
@@ -220,7 +220,12 @@
       <tr class="mat-mdc-row" *matNoDataRow>
         <td class="mat-mdc-cell sin-datos" [attr.colspan]="columnas.length">
           @if (ordenes.isLoading()) {
-            Cargando…
+            <!-- Skeleton solo en la primera carga; en las recargas quedan los datos y la barra de progreso -->
+            <div class="esqueleto" aria-busy="true" aria-label="Cargando las órdenes">
+              @for (fila of [1, 2, 3, 4, 5, 6, 7, 8]; track fila) {
+                <app-skeleton alto="28px" />
+              }
+            </div>
           } @else if (ordenes.error()) {
             No se pudieron cargar las órdenes. Probá con Actualizar.
           } @else {

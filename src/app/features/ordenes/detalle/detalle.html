@@ -1,5 +1,5 @@
 <div class="encabezado">
-  <button mat-icon-button type="button" (click)="volver()" aria-label="Volver al monitor">
+  <button mat-icon-button type="button" (click)="volver()" aria-label="Volver">
     <mat-icon>arrow_back</mat-icon>
   </button>
   <h1>Orden {{ numeroOrden() }}</h1>
@@ -14,7 +14,32 @@
 </div>
 
 @if (detalle.isLoading() && !orden()) {
-  <mat-progress-bar mode="indeterminate" />
+  <!-- Skeleton con la forma del detalle: tarjeta de carga y las dos columnas -->
+  <div class="esqueleto" aria-busy="true" aria-label="Cargando la orden">
+    <mat-card appearance="outlined" class="carga">
+      <mat-card-content>
+        <app-skeleton ancho="140px" alto="24px" />
+        <app-skeleton alto="10px" />
+        <div class="valores">
+          @for (v of [1, 2, 3, 4]; track v) {
+            <app-skeleton alto="44px" />
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <div class="columnas">
+      @for (c of [1, 2]; track c) {
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <app-skeleton ancho="160px" alto="24px" />
+            @for (r of [1, 2, 3, 4, 5]; track r) {
+              <app-skeleton alto="18px" />
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </div>
 } @else if (noExiste()) {
   <mat-card appearance="outlined" class="aviso">
     <mat-card-content>
@@ -84,7 +109,7 @@
   </mat-card>
 
   @if (finalizada()) {
-    <app-conciliacion [numeroOrden]="o.numeroOrden" [enfocar]="irAConciliacion" />
+    <app-conciliacion [numeroOrden]="o.numeroOrden" [orden]="o" [enfocar]="irAConciliacion" />
   }
 
   <div class="columnas">
@@ -180,10 +205,10 @@
       <mat-card-title>Lecturas de la carga</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      @if (listaLecturas().length === 0) {
-        <p class="vacio">
-          {{ lecturas.isLoading() ? 'Cargando…' : 'Todavía no hay lecturas guardadas.' }}
-        </p>
+      @if (listaLecturas().length === 0 && lecturas.isLoading()) {
+        <app-skeleton class="grafico-cargando" alto="320px" />
+      } @else if (listaLecturas().length === 0) {
+        <p class="vacio">Todavía no hay lecturas guardadas.</p>
       } @else {
         <mat-tab-group mat-stretch-tabs="false">
           @for (g of graficos; track g.campo; let i = $index) {

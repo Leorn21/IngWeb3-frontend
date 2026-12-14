@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  padding-top: var(--gl-espacio-s);
+}
+
+mat-nav-list {
+  padding: 0 var(--gl-espacio-s);
+}
+
+a[mat-list-item] {
+  border-radius: 24px;
+  margin-bottom: var(--gl-espacio-xs);
+}
+
+.hay-pendientes {
+  color: var(--mat-sys-error);
+}
+
+// Más específico que los estilos de Material para el final del ítem (matListItemMeta)
+a[mat-list-item] .contador {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+  font: var(--mat-sys-label-medium);
+  line-height: 22px;
+  text-align: center;
+}

@@ -1,0 +1,18 @@
+<a
+  class="tarjeta {{ color() }}"
+  [routerLink]="link()"
+  [queryParams]="queryParams()"
+  [attr.aria-label]="titulo() + ': ' + (valor() ?? 'cargando')"
+>
+  @if (valor() === null) {
+    <app-skeleton class="valor-cargando" ancho="56px" alto="44px" />
+  } @else {
+    <span class="valor">{{ valor() | number }}</span>
+  }
+  <span class="titulo">
+    @if (icono(); as i) {
+      <mat-icon aria-hidden="true">{{ i }}</mat-icon>
+    }
+    {{ titulo() }}
+  </span>
+</a>

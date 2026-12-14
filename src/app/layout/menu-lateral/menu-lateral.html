@@ -1,0 +1,62 @@
+<nav aria-label="Menú principal">
+  <mat-nav-list>
+    <a
+      mat-list-item
+      routerLink="/inicio"
+      routerLinkActive
+      #inicio="routerLinkActive"
+      [activated]="inicio.isActive"
+      (click)="navego.emit()"
+    >
+      <mat-icon matListItemIcon>home</mat-icon>
+      <span matListItemTitle>Inicio</span>
+    </a>
+    <!-- Queda marcado también en el detalle de una orden (/ordenes/1001) -->
+    <a
+      mat-list-item
+      routerLink="/ordenes"
+      routerLinkActive
+      #ordenes="routerLinkActive"
+      [activated]="ordenes.isActive"
+      (click)="navego.emit()"
+    >
+      <mat-icon matListItemIcon>local_shipping</mat-icon>
+      <span matListItemTitle>Órdenes</span>
+    </a>
+    <a
+      mat-list-item
+      routerLink="/alarmas"
+      routerLinkActive
+      #alarmasActivo="routerLinkActive"
+      [activated]="alarmasActivo.isActive"
+      (click)="navego.emit()"
+    >
+      <mat-icon matListItemIcon [class.hay-pendientes]="alarmas.cantidad()">{{
+        alarmas.cantidad() ? 'notifications_active' : 'notifications'
+      }}</mat-icon>
+      <span matListItemTitle>Alarmas</span>
+      @if (alarmas.cantidad()) {
+        <span
+          matListItemMeta
+          class="contador"
+          [attr.aria-label]="alarmas.cantidad() + ' pendientes'"
+        >
+          {{ alarmas.cantidad() }}
+        </span>
+      }
+    </a>
+    @if (esAdmin()) {
+      <a
+        mat-list-item
+        routerLink="/dev"
+        routerLinkActive
+        #dev="routerLinkActive"
+        [activated]="dev.isActive"
+        (click)="navego.emit()"
+      >
+        <mat-icon matListItemIcon>science</mat-icon>
+        <span matListItemTitle>Dev</span>
+      </a>
+    }
+  </mat-nav-list>
+</nav>

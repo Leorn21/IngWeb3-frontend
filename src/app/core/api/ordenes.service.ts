@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SIN_NOTIFICAR_ERROR } from '../http/http-context';
 import {
+  CantidadPorEstado,
   Conciliacion,
   FiltroOrdenes,
   LecturaCarga,
@@ -36,6 +37,11 @@ export class OrdenesService {
       params = params.set('sort', filtro.sort);
     }
     return this.http.get<Pagina<OrdenListado>>(`${environment.apiUrl}/ordenes`, { params });
+  }
+
+  /** Inicio: cantidad de órdenes en cada estado (siempre los cuatro, con 0 si no hay). */
+  resumen(): Observable<CantidadPorEstado[]> {
+    return this.http.get<CantidadPorEstado[]>(`${environment.apiUrl}/ordenes/resumen`);
   }
 
   /**

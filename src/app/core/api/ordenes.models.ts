@@ -21,6 +21,12 @@ export interface OrdenListado {
 }
 
 /** Página de Spring Data serializada como DTO: {content, page}. */
+/** Cantidad de órdenes en un estado (página de inicio). */
+export interface CantidadPorEstado {
+  estado: number;
+  cantidad: number;
+}
+
 export interface Pagina<T> {
   content: T[];
   page: {

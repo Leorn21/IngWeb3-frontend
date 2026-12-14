@@ -170,15 +170,19 @@ docker logs -f gaslogix-backend                                      # logs del 
         ├── core/
         │   ├── alarmas/      contador de alarmas pendientes del header y aviso de alarma nueva
         │   ├── api/          servicios HTTP y modelos de la API (órdenes y alarmas)
-        │   ├── auth/         AuthService (login, sesión, roles), guards
+        │   ├── auth/         AuthService (login, sesión, roles), guards (sesión, invitado, admin)
+        │   ├── dev/          simulación de la página Dev: demora y error de los pedidos (solo ADMIN)
         │   ├── http/         interceptores (token y 401, avisos de error), mensajes de error
         │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes y alarmas en vivo
         │                     (/topic/ordenes y /topic/alarmas)
-        ├── layout/           header (conexión en vivo, alarmas pendientes, usuario, rol, logout)
+        ├── layout/           header (conexión en vivo, alarmas pendientes, usuario, rol, logout) y
+        │                     menú lateral (Inicio, Órdenes, Alarmas y Dev para el admin)
         ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj,
-        │                     qué hacer con cada orden que llega en vivo (monitor y detalle), textos y filtros de alarmas
-        └── features/         pantallas (una carpeta por pantalla): login, ordenes (monitor y detalle),
-                              alarmas (listado y diálogo de aceptación)
+        │                     qué hacer con cada orden que llega en vivo (monitor y detalle), textos y filtros de alarmas,
+        │                     skeleton (carga), tarjeta de métrica y colores del tema para los gráficos
+        └── features/         pantallas (una carpeta por pantalla): login, inicio (resumen por estado y
+                              últimas órdenes), ordenes (monitor y detalle),
+                              alarmas (listado y diálogo de aceptación), dev (simulación, solo ADMIN)
 ```
 
 ## Integrantes

@@ -1,0 +1,114 @@
+<div class="encabezado">
+  <div>
+    <h1>Inicio</h1>
+    <p class="saludo">Hola, {{ auth.username() }}. Este es el estado de las órdenes de carga.</p>
+  </div>
+  <span class="espacio"></span>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="actualizar()"
+    [disabled]="resumen.isLoading() || ultimas.isLoading()"
+  >
+    <mat-icon>refresh</mat-icon>
+    Actualizar
+  </button>
+</div>
+
+<section aria-labelledby="titulo-estados">
+  <h2 id="titulo-estados">
+    Órdenes por estado
+    @if (total() !== null) {
+      <span class="total">· {{ total() | number }} en total</span>
+    }
+  </h2>
+  @if (resumen.error()) {
+    <p class="error">No se pudieron cargar las cantidades. Probá con Actualizar.</p>
+  }
+  <div class="tarjetas">
+    @for (e of estados(); track e.valor) {
+      <app-tarjeta-metrica
+        [titulo]="e.texto"
+        [valor]="e.cantidad"
+        [color]="'estado-' + e.valor"
+        link="/ordenes"
+        [queryParams]="{ estado: e.valor }"
+      />
+    }
+    <app-tarjeta-metrica
+      titulo="Alarmas pendientes"
+      [valor]="alarmas.cantidad()"
+      [icono]="alarmas.cantidad() ? 'notifications_active' : 'notifications'"
+      [color]="alarmas.cantidad() ? 'alarma-PENDIENTE' : 'neutra'"
+      link="/alarmas"
+      [queryParams]="{ estado: 'PENDIENTE' }"
+    />
+  </div>
+</section>
+
+<section aria-labelledby="titulo-ultimas">
+  <div class="titulo-seccion">
+    <h2 id="titulo-ultimas">Últimas órdenes recibidas</h2>
+    <a mat-button routerLink="/ordenes">Ver todas</a>
+  </div>
+  <mat-card appearance="outlined">
+    @if (ultimas.isLoading() && !ultimas.hasValue()) {
+      <!-- Skeleton solo en la primera carga; en las recargas quedan los datos y la barra de progreso -->
+      <div aria-busy="true" aria-label="Cargando las últimas órdenes">
+        @for (fila of [1, 2, 3]; track fila) {
+          <div class="orden esqueleto">
+            <app-skeleton ancho="90px" alto="32px" />
+            <app-skeleton ancho="150px" alto="22px" />
+            <app-skeleton ancho="80px" alto="32px" />
+            <app-skeleton ancho="80px" alto="32px" />
+            <app-skeleton ancho="120px" alto="32px" />
+          </div>
+        }
+      </div>
+    } @else if (ultimas.isLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @for (o of ordenesRecientes(); track o.numeroOrden) {
+      <div
+        class="orden"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="'Ver la orden ' + o.numeroOrden"
+        (click)="abrir(o.numeroOrden)"
+        (keydown.enter)="abrir(o.numeroOrden)"
+      >
+        <div class="numero">
+          <span class="etiqueta">Orden</span>
+          <strong>{{ o.numeroOrden }}</strong>
+        </div>
+        <span class="estado-orden estado-{{ o.estado }}">{{ o.estado | estadoOrden }}</span>
+        <div class="dato">
+          <span class="etiqueta">Camión</span>
+          {{ o.patente ?? '—' }}
+        </div>
+        <div class="dato">
+          <span class="etiqueta">Preset</span>
+          {{ o.preset | number: '1.0-0' }} kg
+        </div>
+        <div class="dato">
+          <span class="etiqueta">Recibida</span>
+          {{ o.fechaRecepcion | date: 'dd/MM/yyyy HH:mm' }}
+        </div>
+        @if (o.alarmaPendiente) {
+          <mat-icon class="alarma" aria-label="Alarma pendiente">warning</mat-icon>
+        }
+        <mat-icon class="flecha" aria-hidden="true">chevron_right</mat-icon>
+      </div>
+    } @empty {
+      @if (!ultimas.isLoading()) {
+        <p class="vacio">
+          {{
+            ultimas.error()
+              ? 'No se pudieron cargar las órdenes. Probá con Actualizar.'
+              : 'Todavía no llegó ninguna orden.'
+          }}
+        </p>
+      }
+    }
+  </mat-card>
+</section>

@@ -25,6 +25,7 @@ import { relojPorSegundo } from '../../../shared/reloj';
 import { AlarmasOrden } from './alarmas-orden/alarmas-orden';
 import { ConciliacionOrden } from './conciliacion/conciliacion';
 import { datosDelGrafico, GRAFICOS, OPCIONES_GRAFICO } from './graficos-carga';
+import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { lineaDeTiempo } from './linea-de-tiempo';
 
 /**
@@ -50,6 +51,7 @@ import { lineaDeTiempo } from './linea-de-tiempo';
     MatIconModule,
     MatProgressBarModule,
     MatTabsModule,
+    Skeleton,
   ],
   // Chart.js solo se carga con esta pantalla (no pesa en la carga inicial de la app)
   providers: [provideCharts(withDefaultRegisterables())],
