@@ -39,7 +39,13 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () => import('./features/dev/dev').then((m) => m.Dev),
       },
+      // Cualquier otra dirección: página 404 dentro de la app (sin sesión, el authGuard lleva al login)
+      {
+        path: '**',
+        title: 'Página no encontrada · GasLogix',
+        loadComponent: () =>
+          import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
+      },
     ],
   },
-  { path: '**', redirectTo: '' },
 ];

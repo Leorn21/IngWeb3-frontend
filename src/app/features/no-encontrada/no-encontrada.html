@@ -1,0 +1,15 @@
+<section class="no-encontrada">
+  <mat-icon class="icono" aria-hidden="true">travel_explore</mat-icon>
+  <p class="codigo">404</p>
+  <h1>Página no encontrada</h1>
+  <p class="detalle">
+    La dirección <code>{{ direccion }}</code> no corresponde a ninguna pantalla de GasLogix. Puede
+    que el link esté mal escrito o que la página ya no exista.
+  </p>
+  <div class="acciones">
+    <a mat-flat-button routerLink="/inicio"><mat-icon>home</mat-icon>Ir al inicio</a>
+    <button mat-stroked-button type="button" (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>Volver
+    </button>
+  </div>
+</section>

@@ -144,6 +144,21 @@ body {
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
   --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
 }
+.snack-exito {
+  --mat-snack-bar-container-color: var(--gl-exito-fondo);
+  --mat-snack-bar-supporting-text-color: var(--gl-exito-texto);
+  --mat-snack-bar-button-color: var(--gl-exito-texto);
+}
+.snack-aviso {
+  --mat-snack-bar-container-color: var(--gl-estado-1-fondo);
+  --mat-snack-bar-supporting-text-color: var(--gl-estado-1-texto);
+  --mat-snack-bar-button-color: var(--gl-estado-1-texto);
+}
+.snack-info {
+  --mat-snack-bar-container-color: var(--gl-estado-2-fondo);
+  --mat-snack-bar-supporting-text-color: var(--gl-estado-2-texto);
+  --mat-snack-bar-button-color: var(--gl-estado-2-texto);
+}
 
 // Impresión de la conciliación (ConciliacionOrden.imprimir): en la hoja sale solo la copia #impresion
 body > #impresion {

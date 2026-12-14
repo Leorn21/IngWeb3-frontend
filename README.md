@@ -168,7 +168,8 @@ docker logs -f gaslogix-backend                                      # logs del 
     ├── environments/         URLs de la API y del WebSocket (relativas)
     └── app/
         ├── core/
-        │   ├── alarmas/      contador de alarmas pendientes del header y aviso de alarma nueva
+        │   ├── alarmas/      contador de alarmas pendientes del header, aviso de alarma nueva y su sonido
+        │                     (con notificación del sistema si la pestaña está en segundo plano)
         │   ├── api/          servicios HTTP y modelos de la API (órdenes y alarmas)
         │   ├── auth/         AuthService (login, sesión, roles), guards (sesión, invitado, admin)
         │   ├── dev/          simulación de la página Dev: demora y error de los pedidos (solo ADMIN)
@@ -182,7 +183,8 @@ docker logs -f gaslogix-backend                                      # logs del 
         │                     skeleton (carga), tarjeta de métrica y colores del tema para los gráficos
         └── features/         pantallas (una carpeta por pantalla): login, inicio (resumen por estado y
                               últimas órdenes), ordenes (monitor y detalle),
-                              alarmas (listado y diálogo de aceptación), dev (simulación, solo ADMIN)
+                              alarmas (listado y diálogo de aceptación), dev (simulación, solo ADMIN),
+                              no-encontrada (página 404)
 ```
 
 ## Integrantes
