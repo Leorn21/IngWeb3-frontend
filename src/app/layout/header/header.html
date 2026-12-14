@@ -33,6 +33,7 @@
       class="conexion"
       [class.en-vivo]="tiempoReal.conectado()"
       role="status"
+      [attr.aria-label]="tiempoReal.conectado() ? 'En vivo' : 'Sin conexión'"
       [matTooltip]="
         tiempoReal.conectado()
           ? 'Los datos se actualizan solos'
@@ -40,7 +41,7 @@
       "
     >
       <span class="punto" aria-hidden="true"></span>
-      {{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}
+      <span class="texto-conexion">{{ tiempoReal.conectado() ? 'En vivo' : 'Sin conexión' }}</span>
     </span>
     <button
       mat-icon-button
@@ -58,6 +59,21 @@
       "
     >
       <mat-icon>{{ avisoSonoro.sonidoActivo() ? 'volume_up' : 'volume_off' }}</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      class="tema"
+      (click)="tema.alternar()"
+      [attr.aria-pressed]="tema.oscuro()"
+      [matTooltip]="
+        tema.oscuro()
+          ? 'Modo oscuro: tocá para pasar a claro'
+          : 'Modo claro: tocá para pasar a oscuro'
+      "
+      [attr.aria-label]="tema.oscuro() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'"
+    >
+      <mat-icon>{{ tema.oscuro() ? 'dark_mode' : 'light_mode' }}</mat-icon>
     </button>
     <a
       mat-icon-button

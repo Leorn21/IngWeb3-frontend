@@ -98,7 +98,8 @@
 
 .salir,
 .boton-menu,
-.sonido {
+.sonido,
+.tema {
   color: var(--gl-header-texto);
 }
 
@@ -126,8 +127,8 @@
   }
 }
 
-// En el celular no entra todo: quedan el logo, la conexión, las alarmas y el ícono del usuario.
-// Va al final para pisar el display de .nombre y .datos
+// En el celular no entra todo: quedan el logo, el punto de la conexión (el texto sigue en el tooltip), los
+// botones y el ícono del usuario. Va al final para pisar el display de .nombre y .datos
 @media (max-width: 600px) {
   .header {
     gap: 8px;
@@ -135,7 +136,8 @@
 
   .nombre,
   .datos,
-  .texto-simulacion {
+  .texto-simulacion,
+  .texto-conexion {
     display: none;
   }
 }

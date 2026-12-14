@@ -36,7 +36,8 @@ html {
   --gl-exito-fondo: var(--gl-estado-4-fondo);
   --gl-exito-texto: var(--gl-estado-4-texto);
 
-  // Alarmas de temperatura
+  // Alarmas de temperatura (--gl-alarma-intenso: fondo del aviso de alarma nueva, igual en los dos temas)
+  --gl-alarma-intenso: #991b1b;
   --gl-alarma-fondo: #fee2e2;
   --gl-alarma-texto: #991b1b;
   --gl-alarma-boton: #fecaca;
@@ -49,6 +50,9 @@ html {
   --gl-grafico-densidad: #7c3aed;
   --gl-grafico-caudal: #0891b2;
   --gl-grafico-referencia: #94a3b8;
+
+  // Brillo que recorre el skeleton mientras carga
+  --gl-skeleton-brillo: rgb(255 255 255 / 55%);
 
   // Espacios y bordes
   --gl-espacio-xs: 4px;
@@ -69,14 +73,44 @@ html {
       density: 0,
     )
   );
+
+  // Tema claro por defecto. Los colores de Material (--mat-sys-*) usan light-dark(): cambian solos según
+  // color-scheme.
+  color-scheme: light;
+}
+
+// Modo oscuro (TemaService pone la clase en <html>). Solo en pantalla: la impresión sale siempre en claro.
+// Material cambia con color-scheme; los tokens propios se redefinen acá con su versión oscura.
+@media screen {
+  html.tema-oscuro {
+    color-scheme: dark;
+
+    --gl-estado-1-fondo: #422006;
+    --gl-estado-1-texto: #fcd34d;
+    --gl-estado-2-fondo: #172554;
+    --gl-estado-2-texto: #93c5fd;
+    --gl-estado-3-fondo: #2e1065;
+    --gl-estado-3-texto: #c4b5fd;
+    --gl-estado-4-fondo: #052e16;
+    --gl-estado-4-texto: #86efac;
+
+    --gl-alarma-fondo: #450a0a;
+    --gl-alarma-texto: #fca5a5;
+    --gl-alarma-boton: #fecaca;
+    --gl-alarma-aceptada-fondo: #1e293b;
+    --gl-alarma-aceptada-texto: #cbd5e1;
+
+    --gl-grafico-masa: #60a5fa;
+    --gl-grafico-temperatura: #fb923c;
+    --gl-grafico-densidad: #a78bfa;
+    --gl-grafico-caudal: #22d3ee;
+    --gl-grafico-referencia: #64748b;
+
+    --gl-skeleton-brillo: rgb(255 255 255 / 8%);
+  }
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
   // variables at https://material.angular.dev/guide/system-variables
@@ -133,7 +167,7 @@ body {
 
 // Aviso de alarma nueva (AlarmasPendientesService)
 .snack-alarma {
-  --mat-snack-bar-container-color: var(--gl-alarma-texto);
+  --mat-snack-bar-container-color: var(--gl-alarma-intenso);
   --mat-snack-bar-supporting-text-color: var(--gl-header-texto);
   --mat-snack-bar-button-color: var(--gl-alarma-boton);
 }
@@ -172,5 +206,60 @@ body > #impresion {
 
   body.imprimiendo > #impresion {
     display: block;
+  }
+}
+
+// Tablas como tarjetas en el celular (monitor y alarmas): <table class="tabla-tarjetas"> y cada celda con su
+// título en data-etiqueta. Se oculta el encabezado y cada fila pasa a ser una tarjeta de dos columnas.
+@media (max-width: 600px) {
+  .tabla-tarjetas {
+    .mat-mdc-header-row {
+      display: none;
+    }
+
+    &,
+    tbody {
+      display: block;
+    }
+
+    tr.mat-mdc-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--gl-espacio-m);
+      height: auto;
+      padding: var(--gl-espacio-s) var(--gl-espacio-m);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+    }
+
+    td.mat-mdc-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border: none;
+      // !important: pisa el relleno por columna de cada tabla (más específico que esta regla)
+      padding: var(--gl-espacio-xs) 0 !important;
+      text-align: left;
+      white-space: normal;
+      // Los anchos mínimos de columna de cada tabla no aplican: manda el ancho de la tarjeta
+      min-width: 0;
+      max-width: none;
+    }
+
+    // Todo puede ir en dos renglones (por ejemplo, "Pendiente de pesaje inicial" o quién aceptó la alarma)
+    td.mat-mdc-cell * {
+      white-space: normal;
+    }
+
+    td[data-etiqueta]::before {
+      content: attr(data-etiqueta);
+      font: var(--mat-sys-label-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    // Mensajes (cargando, sin datos, error) y botones: todo el ancho de la tarjeta
+    td.sin-datos,
+    td.acciones {
+      grid-column: 1 / -1;
+    }
   }
 }

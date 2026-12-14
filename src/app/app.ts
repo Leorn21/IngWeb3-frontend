@@ -5,6 +5,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { map } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
+import { TemaService } from './core/tema/tema.service';
 import { Header } from './layout/header/header';
 import { MenuLateral } from './layout/menu-lateral/menu-lateral';
 
@@ -61,6 +62,8 @@ const PANTALLA_CHICA = '(max-width: 959.98px)';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  // Se crea al arrancar (también en el login), para aplicar el tema guardado
+  private readonly tema = inject(TemaService);
   protected readonly pantallaChica = toSignal(
     inject(BreakpointObserver)
       .observe(PANTALLA_CHICA)

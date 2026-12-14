@@ -176,9 +176,11 @@ docker logs -f gaslogix-backend                                      # logs del 
         │   ├── dev/          simulación de la página Dev: demora y error de los pedidos (solo ADMIN)
         │   ├── http/         interceptores (token y 401, avisos de error), mensajes de error
         │   ├── navegacion/   guard de cambios sin guardar (pregunta antes de salir de un formulario)
+        │   ├── tema/         TemaService: modo claro u oscuro (sigue al sistema y recuerda la elección)
         │   └── websocket/    TiempoRealService: conexión STOMP con el token y órdenes y alarmas en vivo
         │                     (/topic/ordenes y /topic/alarmas)
-        ├── layout/           header (conexión en vivo, alarmas pendientes, usuario, rol, logout) y
+        ├── layout/           header (conexión en vivo, sonido, modo oscuro, alarmas pendientes, usuario,
+        │                     rol, logout) y
         │                     menú lateral (Inicio, Órdenes, Alarmas, Configuración, y Simulador y Dev
         │                     para el admin)
         ├── shared/           cálculos de carga (ETA, tiempo transcurrido), estados de la orden, reloj,
