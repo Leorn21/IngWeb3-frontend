@@ -45,6 +45,17 @@
         </span>
       }
     </a>
+    <a
+      mat-list-item
+      routerLink="/configuracion"
+      routerLinkActive
+      #configuracion="routerLinkActive"
+      [activated]="configuracion.isActive"
+      (click)="navego.emit()"
+    >
+      <mat-icon matListItemIcon>tune</mat-icon>
+      <span matListItemTitle>Configuración</span>
+    </a>
     @if (esAdmin()) {
       <a
         mat-list-item

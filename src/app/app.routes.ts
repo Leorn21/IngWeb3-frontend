@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { cambiosSinGuardarGuard } from './core/navegacion/cambios-sin-guardar.guard';
 import { adminGuard, authGuard, invitadoGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
@@ -32,6 +33,15 @@ export const routes: Routes = [
         path: 'alarmas',
         title: 'Alarmas · GasLogix',
         loadComponent: () => import('./features/alarmas/alarmas').then((m) => m.Alarmas),
+      },
+      {
+        path: 'configuracion',
+        title: 'Configuración de la alarma · GasLogix',
+        canDeactivate: [cambiosSinGuardarGuard],
+        loadComponent: () =>
+          import('./features/configuracion-alarma/configuracion-alarma').then(
+            (m) => m.ConfiguracionAlarmaPagina,
+          ),
       },
       {
         path: 'dev',

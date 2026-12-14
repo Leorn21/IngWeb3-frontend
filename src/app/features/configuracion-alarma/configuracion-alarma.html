@@ -1,0 +1,168 @@
+<div class="encabezado">
+  <h1>Configuración de la alarma</h1>
+  <p class="bajada">
+    A partir de qué temperatura se dispara la alarma de una carga y a quiénes se avisa por mail.
+  </p>
+</div>
+
+@if (!editable) {
+  <p class="solo-lectura" role="note">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    Solo el administrador puede cambiar esta configuración.
+  </p>
+}
+
+<div class="contenido">
+  <mat-card appearance="outlined" class="formulario">
+    @if (configuracion.hasValue()) {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        @if (errorGeneral(); as error) {
+          <p class="error-general" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            No se pudo guardar: {{ error }}
+          </p>
+        }
+
+        <mat-form-field appearance="outline" class="umbral">
+          <mat-label>Umbral de temperatura</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="umbral"
+            step="0.5"
+            [min]="minimo"
+            [max]="maximo"
+            required
+          />
+          <span matTextSuffix>°C</span>
+          <mat-hint>Entre {{ minimo }} y {{ maximo }} °C</mat-hint>
+          @let umbral = form.controls.umbral;
+          @if (umbral.hasError('required')) {
+            <mat-error>Ingresá el umbral</mat-error>
+          } @else if (umbral.hasError('min') || umbral.hasError('max')) {
+            <mat-error>Tiene que estar entre {{ minimo }} y {{ maximo }} °C</mat-error>
+          } @else if (umbral.hasError('decimales')) {
+            <mat-error>Se admiten hasta 2 decimales</mat-error>
+          } @else if (umbral.hasError('servidor')) {
+            <mat-error>{{ umbral.getError('servidor') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="destinatarios">
+          <mat-label>Destinatarios del mail</mat-label>
+          <mat-chip-grid
+            #grid
+            [formControl]="form.controls.destinatarios"
+            [errorStateMatcher]="errorDeMails"
+            aria-label="Destinatarios del mail"
+          >
+            @for (mail of mails(); track mail) {
+              <mat-chip-row [value]="mail" (removed)="quitarMail(mail)">
+                {{ mail }}
+                @if (editable) {
+                  <button matChipRemove type="button" [attr.aria-label]="'Quitar ' + mail">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                }
+              </mat-chip-row>
+            }
+            <input
+              type="email"
+              [placeholder]="editable ? 'nombre@empresa.com' : ''"
+              [matChipInputFor]="grid"
+              [matChipInputSeparatorKeyCodes]="separadores"
+              matChipInputAddOnBlur
+              (matChipInputTokenEnd)="agregarMail($event)"
+              (input)="escribiendoMail()"
+            />
+          </mat-chip-grid>
+          @if (sinDestinatarios()) {
+            <mat-hint
+              >Sin destinatarios no se manda mail: la alarma se ve igual en el sistema.</mat-hint
+            >
+          } @else if (editable) {
+            <mat-hint>
+              Enter o coma para agregar · {{ mails().length }} de {{ maximoDestinatarios }}
+            </mat-hint>
+          }
+          <mat-error>{{ errorMail() }}</mat-error>
+        </mat-form-field>
+
+        <div class="pie">
+          <p class="auditoria">
+            <mat-icon aria-hidden="true">history</mat-icon>
+            @let actual = configuracion.value();
+            @if (actual.usuarioModificacion) {
+              <span>
+                Última modificación: <strong>{{ actual.usuarioModificacion }}</strong>,
+                {{ actual.fechaModificacion | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+            } @else {
+              <span>Valores iniciales del servidor: todavía no se modificó desde el sistema.</span>
+            }
+          </p>
+          @if (editable) {
+            <div class="acciones">
+              <button
+                mat-button
+                type="button"
+                (click)="descartar()"
+                [disabled]="!form.dirty || guardando()"
+              >
+                Descartar cambios
+              </button>
+              <button mat-flat-button type="submit" [disabled]="!form.dirty || guardando()">
+                @if (guardando()) {
+                  <mat-progress-spinner mode="indeterminate" diameter="18" />
+                } @else {
+                  <mat-icon>save</mat-icon>
+                }
+                {{ guardando() ? 'Guardando…' : 'Guardar' }}
+              </button>
+            </div>
+          }
+        </div>
+      </form>
+    } @else if (configuracion.error()) {
+      <div class="estado-error" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>No se pudo cargar la configuración.</p>
+        <button mat-stroked-button type="button" (click)="reintentar()">
+          <mat-icon>refresh</mat-icon>
+          Reintentar
+        </button>
+      </div>
+    } @else {
+      <div class="cargando" aria-busy="true" aria-label="Cargando la configuración">
+        <app-skeleton ancho="220px" alto="56px" />
+        <app-skeleton alto="56px" />
+        <div class="cargando-pie">
+          <app-skeleton ancho="260px" />
+          <app-skeleton ancho="110px" alto="40px" />
+        </div>
+      </div>
+    }
+  </mat-card>
+
+  <mat-card appearance="outlined" class="ayuda">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">info</mat-icon>
+      <mat-card-title>Cómo funciona</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul>
+        <li>
+          Una lectura <strong>por encima</strong> del umbral crea una alarma (igual al umbral, no).
+        </li>
+        <li>
+          Cada orden tiene una sola alarma pendiente: no se repite hasta que alguien la acepta.
+        </li>
+        <li>
+          Los cambios valen desde la <strong>lectura siguiente</strong>. Las alarmas pendientes no
+          cambian.
+        </li>
+        <li>El servidor de correo (SMTP) se configura en el servidor, no desde acá.</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>
