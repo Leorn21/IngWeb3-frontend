@@ -92,6 +92,7 @@
   <div class="scroll">
     <table
       mat-table
+      class="tabla-tarjetas"
       [dataSource]="filas()"
       matSort
       [matSortActive]="sortActivo()"
@@ -100,7 +101,7 @@
     >
       <ng-container matColumnDef="numeroOrden">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>N.º orden</th>
-        <td mat-cell *matCellDef="let o">
+        <td mat-cell data-etiqueta="N.º orden" *matCellDef="let o">
           {{ o.numeroOrden }}
           @if (o.alarmaPendiente) {
             <mat-icon
@@ -115,7 +116,7 @@
 
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
-        <td mat-cell *matCellDef="let o">
+        <td mat-cell data-etiqueta="Estado" *matCellDef="let o">
           <span class="estado-orden estado-{{ o.estado }}">{{ o.estado | estadoOrden }}</span>
           @if (o.estado === estadoFinalizada) {
             <!-- stopPropagation: si no, el click también abre el detalle desde la fila -->
@@ -137,38 +138,40 @@
 
       <ng-container matColumnDef="patente">
         <th mat-header-cell *matHeaderCellDef>Camión</th>
-        <td mat-cell *matCellDef="let o">{{ o.patente ?? '—' }}</td>
+        <td mat-cell data-etiqueta="Camión" *matCellDef="let o">{{ o.patente ?? '—' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="preset">
         <th mat-header-cell *matHeaderCellDef class="numero">Preset (kg)</th>
-        <td mat-cell *matCellDef="let o" class="numero">{{ o.preset | number: '1.0-0' }}</td>
+        <td mat-cell data-etiqueta="Preset (kg)" *matCellDef="let o" class="numero">
+          {{ o.preset | number: '1.0-0' }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="carga">
         <th mat-header-cell *matHeaderCellDef class="numero">Carga actual (kg)</th>
-        <td mat-cell *matCellDef="let o" class="numero">
+        <td mat-cell data-etiqueta="Carga actual (kg)" *matCellDef="let o" class="numero">
           {{ o.ultimaMasaAcumulada === null ? '—' : (o.ultimaMasaAcumulada | number: '1.0-0') }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="temperatura">
         <th mat-header-cell *matHeaderCellDef class="numero">Temp. (°C)</th>
-        <td mat-cell *matCellDef="let o" class="numero">
+        <td mat-cell data-etiqueta="Temp. (°C)" *matCellDef="let o" class="numero">
           {{ o.ultimaTemperatura === null ? '—' : (o.ultimaTemperatura | number: '1.1-1') }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="densidad">
         <th mat-header-cell *matHeaderCellDef class="numero">Densidad</th>
-        <td mat-cell *matCellDef="let o" class="numero">
+        <td mat-cell data-etiqueta="Densidad" *matCellDef="let o" class="numero">
           {{ o.ultimaDensidad === null ? '—' : (o.ultimaDensidad | number: '1.4-4') }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="caudal">
         <th mat-header-cell *matHeaderCellDef class="numero">Caudal (kg/h)</th>
-        <td mat-cell *matCellDef="let o" class="numero">
+        <td mat-cell data-etiqueta="Caudal (kg/h)" *matCellDef="let o" class="numero">
           {{ o.ultimoCaudal === null ? '—' : (o.ultimoCaudal | number: '1.0-0') }}
         </td>
       </ng-container>
@@ -182,7 +185,7 @@
         >
           ETA
         </th>
-        <td mat-cell *matCellDef="let o" class="numero">{{ o | eta }}</td>
+        <td mat-cell data-etiqueta="ETA" *matCellDef="let o" class="numero">{{ o | eta }}</td>
       </ng-container>
 
       <ng-container matColumnDef="transcurrido">
@@ -194,17 +197,23 @@
         >
           Transcurrido
         </th>
-        <td mat-cell *matCellDef="let o" class="numero">{{ o | transcurrido: ahora() }}</td>
+        <td mat-cell data-etiqueta="Transcurrido" *matCellDef="let o" class="numero">
+          {{ o | transcurrido: ahora() }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="fechaCargaPrevista">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Carga prevista</th>
-        <td mat-cell *matCellDef="let o">{{ o.fechaCargaPrevista | date: 'dd/MM HH:mm' }}</td>
+        <td mat-cell data-etiqueta="Carga prevista" *matCellDef="let o">
+          {{ o.fechaCargaPrevista | date: 'dd/MM HH:mm' }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="fechaRecepcion">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Recepción</th>
-        <td mat-cell *matCellDef="let o">{{ o.fechaRecepcion | date: 'dd/MM HH:mm' }}</td>
+        <td mat-cell data-etiqueta="Recepción" *matCellDef="let o">
+          {{ o.fechaRecepcion | date: 'dd/MM HH:mm' }}
+        </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="columnas"></tr>

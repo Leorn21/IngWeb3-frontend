@@ -16,6 +16,13 @@
       href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined"
       rel="stylesheet"
     />
+    <script>
+      // Modo oscuro antes de que arranque Angular, para no ver un destello claro (lo mismo que TemaService)
+      var tema = localStorage.getItem('gaslogix.tema');
+      if (tema === 'oscuro' || (!tema && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('tema-oscuro');
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>

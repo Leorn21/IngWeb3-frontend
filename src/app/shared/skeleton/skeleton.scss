@@ -2,7 +2,12 @@
   display: block;
   border-radius: var(--gl-espacio-xs);
   // Franja más clara que recorre el bloque de izquierda a derecha
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 55%) 50%, transparent 100%)
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--gl-skeleton-brillo) 50%,
+      transparent 100%
+    )
     var(--mat-sys-surface-container-highest);
   background-size: 200% 100%;
   background-repeat: no-repeat;

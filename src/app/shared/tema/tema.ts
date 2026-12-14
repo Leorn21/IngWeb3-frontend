@@ -1,7 +1,13 @@
 /**
- * Valor de un design token de styles.scss (por ejemplo, '--gl-grafico-masa' → '#3b82f6'). Lo usan los gráficos:
- * Chart.js dibuja en un canvas y no entiende variables de CSS, así que hay que pasarle el color ya resuelto.
+ * Color resuelto de un design token (por ejemplo, '--gl-grafico-masa' → 'rgb(59, 130, 246)'), según el tema
+ * actual. Lo usan los gráficos: Chart.js dibuja en un canvas y no entiende variables de CSS ni light-dark() (así
+ * define Material sus colores), así que se le pasa el color ya calculado por el navegador.
  */
 export function colorDelTema(token: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const prueba = document.createElement('span');
+  prueba.style.color = `var(${token})`;
+  document.body.appendChild(prueba);
+  const color = getComputedStyle(prueba).color;
+  prueba.remove();
+  return color;
 }

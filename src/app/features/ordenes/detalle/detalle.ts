@@ -13,6 +13,7 @@ import { OrdenListado } from '../../../core/api/ordenes.models';
 import { OrdenesService } from '../../../core/api/ordenes.service';
 import { mensajeDeError } from '../../../core/http/api-error';
 import { TiempoRealService } from '../../../core/websocket/tiempo-real.service';
+import { TemaService } from '../../../core/tema/tema.service';
 import { EtaPipe, TranscurridoPipe } from '../../../shared/carga/carga.pipes';
 import { ANCLA_CONCILIACION } from '../../../shared/ordenes/conciliacion';
 import {
@@ -24,7 +25,7 @@ import { cambioEnDetalle } from '../../../shared/ordenes/tiempo-real';
 import { relojPorSegundo } from '../../../shared/reloj';
 import { AlarmasOrden } from './alarmas-orden/alarmas-orden';
 import { ConciliacionOrden } from './conciliacion/conciliacion';
-import { datosDelGrafico, GRAFICOS, OPCIONES_GRAFICO } from './graficos-carga';
+import { datosDelGrafico, GRAFICOS, opcionesDelGrafico } from './graficos-carga';
 import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { lineaDeTiempo } from './linea-de-tiempo';
 
@@ -120,10 +121,16 @@ export class Detalle {
   protected readonly ahora = relojPorSegundo(this.cargando);
 
   protected readonly graficos = GRAFICOS;
-  protected readonly opcionesGrafico = OPCIONES_GRAFICO;
-  protected readonly datosGraficos = computed(() =>
-    GRAFICOS.map((g) => datosDelGrafico(g, this.listaLecturas(), this.orden()?.preset ?? 0)),
-  );
+  // Los dos leen el tema: al pasar a claro u oscuro, los gráficos se redibujan con los colores nuevos
+  private readonly tema = inject(TemaService);
+  protected readonly opcionesGrafico = computed(() => {
+    this.tema.oscuro();
+    return opcionesDelGrafico();
+  });
+  protected readonly datosGraficos = computed(() => {
+    this.tema.oscuro();
+    return GRAFICOS.map((g) => datosDelGrafico(g, this.listaLecturas(), this.orden()?.preset ?? 0));
+  });
 
   private readonly tiempoReal = inject(TiempoRealService);
 

@@ -68,13 +68,21 @@ export function datosDelGrafico(
   return datos;
 }
 
-export const OPCIONES_GRAFICO: ChartOptions<'line'> = {
-  responsive: true,
-  maintainAspectRatio: false,
-  animation: false,
-  // Números del eje y del tooltip como en el resto de la app: 10.000 y 0,544
-  locale: 'es-AR',
-  interaction: { mode: 'index', intersect: false },
-  plugins: { legend: { position: 'bottom' } },
-  scales: { x: { ticks: { maxTicksLimit: 8 } } },
-};
+/** Opciones de los gráficos con los colores del tema actual (textos y grilla legibles en claro y en oscuro). */
+export function opcionesDelGrafico(): ChartOptions<'line'> {
+  const texto = colorDelTema('--mat-sys-on-surface-variant');
+  const grilla = colorDelTema('--mat-sys-outline-variant');
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    // Números del eje y del tooltip como en el resto de la app: 10.000 y 0,544
+    locale: 'es-AR',
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'bottom', labels: { color: texto } } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 8, color: texto }, grid: { color: grilla } },
+      y: { ticks: { color: texto }, grid: { color: grilla } },
+    },
+  };
+}
