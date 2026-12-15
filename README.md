@@ -135,6 +135,10 @@ cd ~/gaslogix && ./deploy.sh          # backend desde develop
 genera las imágenes y levanta todo con `docker-compose.prod.yml`. Si cambió el esquema, pregunta si recrear la base.
 En producción `DEV_INFO_ENABLED=false`: los errores no muestran detalle técnico.
 
+Particularidades de la VM (Ubuntu 18.04, Docker 24): MySQL es 8.0.33, como la infra de la materia, porque las
+imágenes de 8.4 necesitan una CPU x86-64-v2; y las imágenes se generan con el compilador clásico
+(`DOCKER_BUILDKIT=0`), porque el BuildKit de esa versión pierde el comando de arranque de la imagen.
+
 ### Certificados
 
 certbot los renueva solo, pero el nginx de la VM usa copias en `~/infra_iw3/nginx/cert/`. Después de cada
