@@ -14,12 +14,14 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 CLON_DIR=/tmp/gaslogix-backend-prod
 INIT_DIR=$DIR/infra-prod/mysql/init
 ENV_FILE=$DIR/.env.prod
-COMPOSE="docker compose -f $DIR/docker-compose.prod.yml --env-file $ENV_FILE"
+# --ansi never: progreso como texto común (la barra animada traba algunas terminales por SSH)
+COMPOSE="docker compose --ansi never -f $DIR/docker-compose.prod.yml --env-file $ENV_FILE"
 IMAGEN=gaslogix-backend:prod
+IMAGEN_FRONT=gaslogix-front:prod
 
 # Primero se actualiza este repo y se vuelve a ejecutar la versión recién bajada de este script
 if [ -z "${GASLOGIX_ACTUALIZADO:-}" ]; then
-  echo "==> Actualizando el front ($(git -C "$DIR" branch --show-current))"
+  echo "==> Actualizando el front ($(git -C "$DIR" rev-parse --abbrev-ref HEAD))"
   git -C "$DIR" pull --ff-only
   GASLOGIX_ACTUALIZADO=1 exec "$0" "$@"
 fi
@@ -45,8 +47,10 @@ SCHEMA_ANTERIOR=$(cat "$INIT_DIR/01-schema.sql" 2>/dev/null || true)
 cp "$CLON_DIR/backend/db/schema.sql" "$INIT_DIR/01-schema.sql"
 cp "$CLON_DIR/backend/db/data.sql" "$INIT_DIR/02-data.sql"
 
-echo "==> Generando la imagen $IMAGEN (Maven dentro de Docker)"
-docker build --quiet -t "$IMAGEN" "$CLON_DIR/backend" >/dev/null
+# Las imágenes se generan con el compilador clásico (DOCKER_BUILDKIT=0): el BuildKit del Docker de la VM pierde el
+# ENTRYPOINT/CMD de la imagen final y el contenedor no arranca ("No command specified"). Avisa que está deprecado.
+echo "==> Generando la imagen $IMAGEN (Maven dentro de Docker, tarda unos minutos)"
+DOCKER_BUILDKIT=0 docker build --quiet -t "$IMAGEN" "$CLON_DIR/backend" >/dev/null
 
 # Los scripts de MySQL solo corren con la base vacía. Si cambió el esquema, hay que recrearla.
 VOLUMEN_EXISTE=$(docker volume ls -q --filter name=gaslogix-prod_mysql-gaslogix-data)
@@ -61,9 +65,12 @@ if [ -n "$VOLUMEN_EXISTE" ] && [ -n "$SCHEMA_ANTERIOR" ] && [ "$SCHEMA_ANTERIOR"
   fi
 fi
 
-echo "==> Compilando el front y levantando todo"
-$COMPOSE up -d --build --force-recreate gaslogix-backend
-$COMPOSE up -d --build
+echo "==> Generando la imagen $IMAGEN_FRONT (ng build dentro de Docker, tarda unos minutos)"
+DOCKER_BUILDKIT=0 docker build --quiet -t "$IMAGEN_FRONT" "$DIR" >/dev/null
+
+echo "==> Levantando todo"
+$COMPOSE up -d --force-recreate gaslogix-backend gaslogix-front
+$COMPOSE up -d
 
 # Borra las imágenes viejas que quedaron sin usar después del build
 docker image prune -f >/dev/null
